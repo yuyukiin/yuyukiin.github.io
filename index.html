@@ -111,15 +111,15 @@
     [data-tema="escuro"] .btn.prim { color: #1a0620; }
     .btn svg { width: 16px; height: 16px; }
     .avatar {
-      width: 210px; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+      width: 200px; height: 250px; border-radius: 24px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
       background: radial-gradient(circle at 50% 35%, var(--accent-soft), var(--bg-2) 70%);
       border: 1px solid var(--line); box-shadow: var(--shadow);
     }
-    .avatar img { width: 82%; margin: 14% auto 0; image-rendering: auto; }
+    .avatar img { height: 92%; width: auto; }
     @media (max-width: 760px) {
       .hero { padding: 48px 0 40px; }
       .hero .wrap { grid-template-columns: 1fr; }
-      .avatar { width: 140px; order: -1; }
+      .avatar { width: 130px; height: 160px; order: -1; }
     }
 
     /* seções */
@@ -131,12 +131,14 @@
 
     /* destaque */
     .destaque {
-      display: grid; grid-template-columns: 1.15fr 1fr; gap: 0;
+      display: grid; grid-template-columns: 1fr; gap: 0;
       background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
     }
-    .destaque .img { background: #0b0b10; display: grid; place-items: center; min-height: 260px; }
-    .destaque .img img { width: 100%; height: 100%; object-fit: cover; }
-    .destaque .txt { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .destaque .img { display: block; border-bottom: 1px solid var(--line); }
+    .destaque .img img { width: 100%; height: auto; }
+    .destaque .txt { padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; align-items: start; }
+    .destaque .col { display: flex; flex-direction: column; gap: 14px; }
+    @media (max-width: 860px) { .destaque .txt { grid-template-columns: 1fr; } }
     .destaque h3 { font-size: 1.35rem; letter-spacing: -.01em; }
     .destaque p { color: var(--muted); }
     .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -146,8 +148,7 @@
     .destaque ul { list-style: none; display: grid; gap: 6px; font-size: .94rem; }
     .destaque li { padding-left: 18px; position: relative; }
     .destaque li::before { content: ""; position: absolute; left: 2px; top: .65em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
-    @media (max-width: 860px) { .destaque { grid-template-columns: 1fr; } }
-
+    
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
     .tag { font-family: "JetBrains Mono", monospace; font-size: .74rem; padding: 3px 8px; border-radius: 6px; background: var(--line); color: var(--text); }
 
@@ -232,6 +233,7 @@
             <img src="assets/ficha-jlu-capa.png" alt="A ficha do Justice League Unlimited RPG aberta no computador e no celular" width="1600" height="820" loading="lazy" />
           </a>
           <div class="txt">
+           <div class="col">
             <div class="tags"><span class="status pronto">No ar · v2.3.5</span></div>
             <h3 id="ficha-titulo">Ficha RPG Liga da Justiça</h3>
             <p>Uma ficha de personagem editável e automatizada para o <i>Justice League Unlimited RPG</i>. Li o livro básico inteiro, extraí as regras, custos e tabelas e transformei tudo em dados estruturados que um motor de cálculo valida em tempo real.</p>
@@ -240,6 +242,8 @@
               <div><b>15 + 15</b><span>origens e arquétipos</span></div>
               <div><b>77</b><span>traços, limitações e conhecimentos</span></div>
             </div>
+           </div>
+           <div class="col">
             <ul>
               <li>Regras do livro separadas em módulos de dados (<code>js/data/</code>) e um motor de validação que aponta a página de cada regra</li>
               <li>Salvamento local, exportação e importação em JSON com migração de versões antigas</li>
@@ -253,6 +257,7 @@
               <a class="btn prim" href="https://yuyukiin.github.io/ficha-editavel-justice-league-unlimited-rpg/" target="_blank" rel="noopener">Abrir a ficha</a>
               <a class="btn" href="https://github.com/yuyukiin/ficha-editavel-justice-league-unlimited-rpg" target="_blank" rel="noopener">Ver o código</a>
             </div>
+           </div>
           </div>
         </article>
 
