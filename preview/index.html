@@ -4,9 +4,9 @@
   <meta name="robots" content="noindex" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yuri Alexander · Engenharia de Dados</title>
+  <title>Yuri Alexander · Migração e ETL de Dados</title>
   <meta name="description" content="Portfólio do Yuri Alexander: migração de dados, ETL em Python e um arquivo de missões com os projetos." />
-  <meta property="og:title" content="Yuri Alexander · Engenharia de Dados" />
+  <meta property="og:title" content="Yuri Alexander · Migração e ETL de Dados · rumo à Engenharia de Dados" />
   <meta property="og:description" content="Migração de dados, ETL em Python e um arquivo de missões com os projetos." />
   <meta property="og:image" content="../assets/ficha-jlu-capa.png" />
   <meta name="theme-color" content="#03040a" />
@@ -97,7 +97,18 @@
     .piloto .foto img { height: 95%; width: auto; filter: saturate(.9) contrast(1.05); }
     .dados-piloto { list-style: none; display: grid; gap: 8px; font-size: .9rem; }
     .dados-piloto li span { display: block; font-family: "Chakra Petch", monospace; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mudo); }
-    .sistemas { padding: 4px 22px 22px; display: grid; gap: 10px; }
+    .sistemas { list-style: none; padding: 4px 22px 22px; display: grid; gap: 8px; }
+    .sistemas li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .88rem; padding: 6px 0; border-bottom: 1px solid var(--linha); }
+    .estado { font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .estado.op { color: var(--verde); } .estado.tr { color: var(--holo); } .estado.fila { color: var(--ambar); }
+    .grupo { padding: 16px 22px 4px; }
+    .grupo .estado { margin-bottom: 10px; }
+    .pecas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .peca { font-family: "Inter", sans-serif; font-size: .88rem; padding: 6px 12px; border: 1px solid var(--linha); background: rgba(127,216,255,.03); color: var(--texto); }
+    button.peca { cursor: pointer; }
+    button.peca:hover { border-color: var(--holo); color: var(--holo); }
+    button.peca small { color: var(--mudo); margin-left: 6px; font-size: .74rem; }
     .sist { display: grid; grid-template-columns: 110px 1fr 36px; gap: 10px; align-items: center; font-family: "Chakra Petch", monospace; font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mudo); }
     .sist .barra { height: 6px; background: rgba(127,216,255,.1); position: relative; overflow: hidden; }
     .sist .barra i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgba(127,216,255,.4), var(--holo)); box-shadow: var(--brilho-holo); transform-origin: left; animation: acender 1.2s cubic-bezier(.2,.8,.2,1) both; animation-delay: .4s; }
@@ -207,8 +218,8 @@
     <div class="hero">
       <div class="wrap hero-grid">
         <div>
-          <p class="abertura">Episódio I · A migração dos dados legados</p>
-          <h1 class="display">Engenharia<span>de dados</span></h1>
+          <p class="abertura">Episódio I · Rumo à Engenharia de Dados</p>
+          <h1 class="display">Migração e ETL<span>de dados</span></h1>
           <div class="sabre" style="--atraso:.3s"></div>
           <p class="lead">Sou o Yuri. Pego dados de sistemas legados, limpo, transformo e levo pra um banco novo sem perder nada no caminho. Próximo destino: Engenharia de Dados.</p>
           <div class="acoes">
@@ -228,7 +239,7 @@
               <li><span>Formação</span>Ciência da Computação · UFN</li>
             </ul>
           </div>
-          <div class="sistemas" id="sistemas" aria-label="Sistemas"></div>
+          <ul class="sistemas" id="sistemas" aria-label="Especialidades"></ul>
         </aside>
       </div>
     </div>
@@ -242,8 +253,8 @@
         <div class="duas">
           <div class="holo">
             <div class="holo-cab"><span class="hud">Arsenal</span><span class="cod">STACK</span></div>
-            <ul class="arsenal" id="arsenal"></ul>
-            <p class="legenda">3 barras: uso diário · 2: uso frequente · 1: já usei</p>
+            <div id="arsenal"></div>
+            <p class="legenda" style="padding-top:12px">Clique numa tecnologia para ver as missões que usam ela.</p>
           </div>
           <div class="holo">
             <div class="holo-cab"><span class="hud">Registro de bordo</span><span class="cod">LOG</span></div>
@@ -302,17 +313,20 @@
        DADOS — edite só aqui.
        ================================================================== */
 
-    // Sistemas do piloto: autoavaliação de 0 a 100. Ajuste à vontade.
-    const SISTEMAS = [
-      ["ETL", 80], ["SQL", 75], ["Python", 75], ["Modelagem", 60], ["Automação", 70],
+    // Estados: "op" = em operação (uso no trabalho), "tr" = em treinamento, "fila" = na fila
+    const ESTADO = { op: "Em operação", tr: "Em treinamento", fila: "Na fila" };
+
+    const ESPECIALIDADES = [
+      ["ETL em Python e pandas", "op"],
+      ["Conversão entre bancos", "op"],
+      ["Automação e validação de migrações", "op"],
+      ["Pipelines de Engenharia de Dados", "tr"],
     ];
 
-    // Arsenal: 3 = uso diário, 2 = uso frequente, 1 = já usei
-    const ARSENAL = [
-      ["Python", 3], ["pandas", 3], ["SQL Server", 3], ["PostgreSQL", 3],
-      ["Firebird", 3], ["DBeaver", 3], ["MySQL", 2], ["Git", 2],
-      ["Docker", 1], ["MongoDB", 1], ["AWS", 1],
-    ];
+    const ARSENAL = {
+      op: ["Python", "pandas", "SQL Server", "PostgreSQL", "MySQL", "Firebird", "DBeaver", "Git"],
+      tr: ["Docker", "MongoDB", "AWS"],
+    };
 
     const JORNADA = [
       { data: "2027", titulo: "Formatura em Ciência da Computação", texto: "UFN · TCC sobre inferência de esquema em bancos legados" },
@@ -387,10 +401,14 @@
     const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const codigo = (i) => "MSN-" + String(i + 1).padStart(3, "0");
 
-    $("sistemas").innerHTML = SISTEMAS.map(([n, v]) =>
-      `<div class="sist"><span>${esc(n)}</span><div class="barra" role="img" aria-label="${esc(n)}: ${v} de 100"><i style="width:${v}%"></i></div><b>${v}</b></div>`).join("");
-    $("arsenal").innerHTML = ARSENAL.map(([n, p]) =>
-      `<li>${esc(n)}<span class="nivel" role="img" aria-label="nível ${p} de 3">${[1, 2, 3].map((i) => `<i class="${i <= p ? "on" : ""}"></i>`).join("")}</span></li>`).join("");
+    $("sistemas").innerHTML = ESPECIALIDADES.map(([n, e]) =>
+      `<li>${esc(n)}<span class="estado ${e}">${ESTADO[e]}</span></li>`).join("");
+    const missoesCom = (t) => PROJETOS.filter((p) => p.tags.some((x) => x.toLowerCase() === t.toLowerCase())).length;
+    $("arsenal").innerHTML = Object.entries(ARSENAL).map(([e, lista]) => `
+      <div class="grupo"><span class="estado ${e}">${ESTADO[e]}</span><div class="pecas">${lista.map((t) => {
+        const n = missoesCom(t);
+        return n ? `<button class="peca" type="button" data-tec="${esc(t)}">${esc(t)}<small>${n} ${n > 1 ? "missões" : "missão"}</small></button>` : `<span class="peca">${esc(t)}</span>`;
+      }).join("")}</div></div>`).join("");
     $("jornada").innerHTML = JORNADA.map((j) =>
       `<li class="${j.agora ? "agora" : ""}"><span class="data">${esc(j.data)}</span><div><b>${esc(j.titulo)}</b><small>${esc(j.texto)}</small></div></li>`).join("");
 
@@ -515,6 +533,13 @@
       }
       requestAnimationFrame(quadro);
     })();
+
+    $("arsenal").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tec]"); if (!b) return;
+      const sel = $("filtro-tec"); const op = [...sel.options].find((o) => o.value.toLowerCase() === b.dataset.tec.toLowerCase());
+      estado.tec = op ? op.value : ""; sel.value = estado.tec; estado.status = "";
+      desenharChips(); desenharGrade(); $("missoes").scrollIntoView({ behavior: reduzido ? "auto" : "smooth" });
+    });
 
     desenharChips(); desenharGrade();
     if (location.hash.length > 1) abrir(location.hash.slice(1));
