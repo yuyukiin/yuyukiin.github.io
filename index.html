@@ -3,361 +3,545 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yuri Alexander · Dados e ETL em Python</title>
-  <meta name="description" content="Portfólio do Yuri Alexander: migração de dados, ETL em Python e projetos rumo à Engenharia de Dados." />
-  <meta property="og:title" content="Yuri Alexander · Dados e ETL em Python" />
-  <meta property="og:description" content="Migração de dados, ETL em Python e projetos rumo à Engenharia de Dados." />
+  <title>Yuri Alexander · Migração e ETL de Dados</title>
+  <meta name="description" content="Portfólio do Yuri Alexander: migração de dados, ETL em Python e um arquivo de missões com os projetos." />
+  <meta property="og:title" content="Yuri Alexander · Migração e ETL de Dados · rumo à Engenharia de Dados" />
+  <meta property="og:description" content="Migração de dados, ETL em Python e um arquivo de missões com os projetos." />
   <meta property="og:image" content="assets/ficha-jlu-capa.png" />
-  <meta name="theme-color" content="#0e0e12" />
-  <link rel="icon" href="assets/avatar.png" />
+  <meta name="theme-color" content="#03040a" />
+  <link rel="icon" href="assets/avatar-cavaleiro.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <script>
-    // aplica o tema antes de pintar, para não piscar
-    (() => {
-      const salvo = localStorage.getItem("tema");
-      const escuro = salvo ? salvo === "escuro" : matchMedia("(prefers-color-scheme: dark)").matches;
-      document.documentElement.dataset.tema = escuro ? "escuro" : "claro";
-    })();
-  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #fafafa;
-      --bg-2: #ffffff;
-      --line: #e6e6ea;
-      --text: #17171c;
-      --muted: #5d5d6b;
-      --accent: #a512c4;
-      --accent-soft: #f6e8fa;
-      --ok: #157f3b;
-      --ok-soft: #e4f5ea;
-      --warn: #8a5a00;
-      --warn-soft: #fbf0d9;
-      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
-      --radius: 14px;
-      --maxw: 1080px;
-    }
-    [data-tema="escuro"] {
-      --bg: #0e0e12;
-      --bg-2: #16161c;
-      --line: #2a2a33;
-      --text: #ececf1;
-      --muted: #a2a2b0;
-      --accent: #e070f8;
-      --accent-soft: #2c1533;
-      --ok: #5fd68a;
-      --ok-soft: #13291b;
-      --warn: #f0c060;
-      --warn-soft: #2d2410;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+      --bg: #03040a;
+      --bg-2: #0a0e1a;
+      --vidro: rgba(10, 18, 34, .62);
+      --linha: rgba(120, 200, 255, .16);
+      --linha-2: rgba(120, 200, 255, .32);
+      --texto: #e6eefc;
+      --mudo: #8e9bb8;
+      --holo: #7fd8ff;
+      --ambar: #ffb347;
+      --verde: #6dff9e;
+      --vermelho: #ff5a5a;
+      --brilho-holo: 0 0 12px rgba(127, 216, 255, .55);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
-    body {
-      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
+    body { font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--texto); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background:
+        radial-gradient(1000px 600px at 85% -10%, rgba(90, 120, 255, .16), transparent 70%),
+        radial-gradient(800px 600px at -10% 60%, rgba(127, 216, 255, .08), transparent 70%),
+        radial-gradient(600px 400px at 50% 120%, rgba(255, 179, 71, .06), transparent 70%);
     }
+    #ceu { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
     a { color: inherit; }
     img { max-width: 100%; display: block; }
-    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
-    .pular { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px; }
-    .pular:focus { left: 8px; z-index: 10; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .pular { position: absolute; left: -999px; top: 8px; background: var(--holo); color: #000; padding: 8px 12px; border-radius: 6px; }
+    .pular:focus { left: 8px; z-index: 60; }
+    :focus-visible { outline: 2px solid var(--holo); outline-offset: 3px; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    .hud { font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .72rem; letter-spacing: .22em; text-transform: uppercase; color: var(--holo); }
+    .display { font-family: "Michroma", "Inter", sans-serif; font-weight: 400; letter-spacing: .08em; text-transform: uppercase; }
+
+    /* painel holográfico: vidro, borda fina, colchetes nos cantos e scanlines */
+    .holo { position: relative; background: var(--vidro); border: 1px solid var(--linha); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px)); }
+    .holo::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(127,216,255,.035) 0 1px, transparent 1px 3px); }
+    .holo::after { content: ""; position: absolute; top: 0; left: 0; width: 60px; height: 2px; background: var(--holo); box-shadow: var(--brilho-holo); }
+    .holo-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--linha); }
+    .holo-cab .cod { font-family: "Chakra Petch", monospace; font-size: .7rem; color: var(--mudo); letter-spacing: .14em; }
+
+    /* entrada em hiperespaço */
+    #salto { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .6s ease; }
+    #salto canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    #salto p { position: relative; font-family: "Chakra Petch", monospace; color: #8fd0ff; letter-spacing: .08em; font-size: clamp(.95rem, 2.2vw, 1.25rem); text-align: center; padding: 0 24px; transition: opacity .5s; }
+    #salto.fim { opacity: 0; pointer-events: none; }
+    #salto button { position: absolute; bottom: 24px; right: 24px; background: transparent; border: 1px solid #234; color: #6a8; font: 600 .7rem "Chakra Petch"; letter-spacing: .2em; padding: 6px 12px; cursor: pointer; color: #8fa6c8; }
 
     /* topo */
-    header.topo {
-      position: sticky; top: 0; z-index: 5;
-      background: color-mix(in srgb, var(--bg) 85%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--line);
-    }
-    header.topo .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
-    .marca { font-weight: 700; text-decoration: none; letter-spacing: -.01em; }
-    .marca span { color: var(--accent); }
-    nav { display: flex; gap: 4px; align-items: center; }
-    nav a { text-decoration: none; color: var(--muted); font-size: .92rem; padding: 6px 10px; border-radius: 8px; }
-    nav a:hover { color: var(--text); background: var(--line); }
-    .tema-btn {
-      border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
-      width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; margin-left: 6px;
-    }
-    .tema-btn svg { width: 18px; height: 18px; }
+    header.topo { position: sticky; top: 0; z-index: 30; background: rgba(3,4,10,.7); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--linha); }
+    header.topo .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; gap: 12px; }
+    .marca { text-decoration: none; display: flex; align-items: center; gap: 12px; }
+    .marca .display { font-size: .82rem; }
+    .marca i { width: 8px; height: 8px; border-radius: 50%; background: var(--verde); box-shadow: 0 0 10px var(--verde); }
+    nav { display: flex; gap: 4px; }
+    nav a { text-decoration: none; font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .76rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mudo); padding: 6px 10px; }
+    nav a:hover { color: var(--holo); }
     @media (max-width: 640px) { nav a.opc { display: none; } }
 
     /* hero */
-    .hero { padding: 72px 0 56px; }
-    .hero .wrap { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
-    .selo {
-      display: inline-flex; align-items: center; gap: 8px;
-      font-size: .82rem; color: var(--muted); border: 1px solid var(--line); background: var(--bg-2);
-      padding: 4px 12px; border-radius: 999px; margin-bottom: 20px;
-    }
-    .selo i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
-    h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.12; letter-spacing: -.03em; font-weight: 700; }
-    h1 em { font-style: normal; color: var(--accent); }
-    .hero p.lead { margin-top: 18px; font-size: 1.12rem; color: var(--muted); max-width: 58ch; }
+    .hero { min-height: calc(100vh - 60px); display: grid; align-items: center; padding: 48px 0; }
+    .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: center; }
+    .hero .abertura { font-family: "Chakra Petch", monospace; color: #8fd0ff; font-size: .95rem; letter-spacing: .04em; margin-bottom: 22px; }
+    .hero h1 { font-size: clamp(2rem, 5.5vw, 3.9rem); line-height: 1.08; }
+    .hero h1 span { display: block; color: transparent; -webkit-text-stroke: 1px var(--holo); text-shadow: none; }
+    .hero .lead { margin-top: 22px; font-size: 1.08rem; color: var(--mudo); max-width: 56ch; }
+    .sabre { height: 3px; width: 220px; margin: 26px 0 0; border-radius: 3px; background: linear-gradient(90deg, #fff, var(--holo) 20%, var(--holo)); box-shadow: 0 0 8px var(--holo), 0 0 22px rgba(127,216,255,.6); transform-origin: left; animation: acender .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: var(--atraso, 0s); }
+    @keyframes acender { from { transform: scaleX(0); } to { transform: scaleX(1); } }
     .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: .95rem;
-      padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); transition: transform .15s, border-color .15s;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--muted); }
-    .btn.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
-    [data-tema="escuro"] .btn.prim { color: #1a0620; }
-    .btn svg { width: 16px; height: 16px; }
-    .avatar {
-      width: 200px; height: 250px; border-radius: 24px; overflow: hidden; display: flex; align-items: flex-end; justify-content: center;
-      background: radial-gradient(circle at 50% 35%, var(--accent-soft), var(--bg-2) 70%);
-      border: 1px solid var(--line); box-shadow: var(--shadow);
-    }
-    .avatar img { height: 92%; width: auto; }
-    @media (max-width: 760px) {
-      .hero { padding: 48px 0 40px; }
-      .hero .wrap { grid-template-columns: 1fr; }
-      .avatar { width: 130px; height: 160px; order: -1; }
-    }
+    .btn { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .8rem; letter-spacing: .18em; text-transform: uppercase; padding: 12px 20px; border: 1px solid var(--linha-2); background: rgba(127,216,255,.04); color: var(--texto); transition: background .2s, border-color .2s, box-shadow .2s; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+    .btn:hover { border-color: var(--holo); background: rgba(127,216,255,.1); box-shadow: inset 0 0 20px rgba(127,216,255,.15); }
+    .btn.prim { background: var(--holo); color: #021018; border-color: var(--holo); }
+    .btn.prim:hover { background: #a8e6ff; }
+
+    .piloto { padding: 0; }
+    .piloto .corpo { padding: 22px; display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; }
+    .piloto .foto { width: 140px; height: 190px; overflow: hidden; border: 1px solid var(--linha-2); background: radial-gradient(circle at 30% 30%, rgba(80,255,110,.18), transparent 65%), radial-gradient(circle at 60% 40%, rgba(127,216,255,.18), transparent 70%); }
+    .piloto .foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
+    .dados-piloto { list-style: none; display: grid; gap: 8px; font-size: .9rem; }
+    .dados-piloto li span { display: block; font-family: "Chakra Petch", monospace; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mudo); }
+    .sistemas { list-style: none; padding: 4px 22px 22px; display: grid; gap: 8px; }
+    .sistemas li { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: .88rem; padding: 6px 0; border-bottom: 1px solid var(--linha); }
+    .estado { font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .64rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .estado::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .estado.op { color: var(--verde); } .estado.tr { color: var(--holo); } .estado.fila { color: var(--ambar); }
+    .grupo { padding: 16px 22px 4px; }
+    .grupo .estado { margin-bottom: 10px; }
+    .pecas { display: flex; flex-wrap: wrap; gap: 8px; }
+    .peca { font-family: "Inter", sans-serif; font-size: .88rem; padding: 6px 12px; border: 1px solid var(--linha); background: rgba(127,216,255,.03); color: var(--texto); }
+    button.peca { cursor: pointer; }
+    button.peca:hover { border-color: var(--holo); color: var(--holo); }
+    button.peca small { color: var(--mudo); margin-left: 6px; font-size: .74rem; }
+    .sist { display: grid; grid-template-columns: 110px 1fr 36px; gap: 10px; align-items: center; font-family: "Chakra Petch", monospace; font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mudo); }
+    .sist .barra { height: 6px; background: rgba(127,216,255,.1); position: relative; overflow: hidden; }
+    .sist .barra i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, rgba(127,216,255,.4), var(--holo)); box-shadow: var(--brilho-holo); transform-origin: left; animation: acender 1.2s cubic-bezier(.2,.8,.2,1) both; animation-delay: .4s; }
+    .sist b { color: var(--holo); text-align: right; font-weight: 600; }
+    @media (max-width: 900px) { .hero { min-height: auto; } .hero-grid { grid-template-columns: 1fr; } }
 
     /* seções */
-    section { padding: 56px 0; border-top: 1px solid var(--line); }
-    .sec-cab { margin-bottom: 28px; }
-    .sec-cab small { font-family: "JetBrains Mono", monospace; color: var(--accent); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
-    h2 { font-size: 1.7rem; letter-spacing: -.02em; margin-top: 4px; }
-    .sec-cab p { color: var(--muted); margin-top: 6px; max-width: 62ch; }
+    section.sec { padding: 64px 0; }
+    .sec-cab { margin-bottom: 24px; }
+    .sec-cab h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); margin-top: 6px; }
+    .sec-cab p { color: var(--mudo); margin-top: 8px; max-width: 62ch; }
 
-    /* destaque */
-    .destaque {
-      display: grid; grid-template-columns: 1fr; gap: 0;
-      background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
-    }
-    .destaque .img { display: block; border-bottom: 1px solid var(--line); }
-    .destaque .img img { width: 100%; height: auto; }
-    .destaque .txt { padding: 28px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 36px; align-items: start; }
-    .destaque .col { display: flex; flex-direction: column; gap: 14px; }
-    @media (max-width: 860px) { .destaque .txt { grid-template-columns: 1fr; } }
-    .destaque h3 { font-size: 1.35rem; letter-spacing: -.01em; }
-    .destaque p { color: var(--muted); }
-    .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .numeros div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-    .numeros b { display: block; font-size: 1.25rem; letter-spacing: -.02em; }
-    .numeros span { font-size: .78rem; color: var(--muted); }
-    .destaque ul { list-style: none; display: grid; gap: 6px; font-size: .94rem; }
-    .destaque li { padding-left: 18px; position: relative; }
-    .destaque li::before { content: ""; position: absolute; left: 2px; top: .65em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
-    
+    .duas { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .arsenal { list-style: none; padding: 18px 22px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+    .arsenal li { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .92rem; padding-bottom: 6px; border-bottom: 1px solid var(--linha); }
+    .nivel { display: inline-flex; gap: 3px; }
+    .nivel i { width: 14px; height: 4px; background: rgba(127,216,255,.15); }
+    .nivel i.on { background: var(--holo); box-shadow: 0 0 6px rgba(127,216,255,.6); }
+    .legenda { padding: 0 22px 18px; font-size: .74rem; color: var(--mudo); }
+    .bordo { list-style: none; padding: 18px 22px 22px; display: grid; gap: 14px; }
+    .bordo li { display: grid; grid-template-columns: 82px 1fr; gap: 14px; }
+    .bordo .data { font-family: "Chakra Petch", monospace; font-size: .74rem; letter-spacing: .1em; color: var(--holo); padding-top: 2px; }
+    .bordo li.agora .data { color: var(--verde); text-shadow: 0 0 8px rgba(109,255,158,.6); }
+    .bordo b { font-weight: 600; font-size: .95rem; }
+    .bordo small { display: block; color: var(--mudo); font-size: .84rem; }
+    @media (max-width: 900px) { .duas { grid-template-columns: 1fr; } .arsenal { grid-template-columns: 1fr; } }
+
+    /* missões */
+    .filtros { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 20px; }
+    .chip { cursor: pointer; font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; padding: 7px 12px; background: transparent; color: var(--mudo); border: 1px solid var(--linha); }
+    .chip[aria-pressed="true"] { color: var(--holo); border-color: var(--holo); background: rgba(127,216,255,.08); box-shadow: inset 0 0 12px rgba(127,216,255,.12); }
+    .chip .n { opacity: .6; margin-left: 6px; }
+    .filtros select { font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; background: var(--bg-2); color: var(--texto); border: 1px solid var(--linha); padding: 7px 10px; }
+    .filtros .sep { width: 1px; height: 24px; background: var(--linha); margin: 0 4px; }
+
+    .missoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .missao { text-align: left; cursor: pointer; color: inherit; font: inherit; padding: 0; display: flex; flex-direction: column; transition: transform .2s, border-color .2s; }
+    .missao:hover { transform: translateY(-3px); border-color: var(--linha-2); }
+    .missao:hover .capa img { filter: none; }
+    .missao .capa { aspect-ratio: 16/8; width: 100%; overflow: hidden; display: grid; place-items: center; border-bottom: 1px solid var(--linha); background: radial-gradient(circle at 50% 50%, rgba(127,216,255,.08), transparent 70%); position: relative; }
+    .missao .capa img { width: 100%; height: 100%; object-fit: cover; filter: saturate(.7) brightness(.85); transition: filter .3s; }
+    .missao .capa .radar { width: 70px; height: 70px; border-radius: 50%; border: 1px solid var(--linha-2); position: relative; }
+    .missao .capa .radar::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; border: 1px solid var(--linha); }
+    .missao .capa .radar::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(127,216,255,.35), transparent 25%); animation: girar 4s linear infinite; }
+    @keyframes girar { to { transform: rotate(360deg); } }
+    .missao .corpo { padding: 14px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; width: 100%; }
+    .missao .topo-m { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .missao .cod { font-family: "Chakra Petch", monospace; font-size: .7rem; letter-spacing: .14em; color: var(--mudo); }
+    .missao h3 { font-family: "Michroma", sans-serif; font-weight: 400; font-size: .92rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.4; }
+    .missao p { color: var(--mudo); font-size: .88rem; flex: 1; }
+    .status { display: inline-flex; align-items: center; gap: 7px; font-family: "Chakra Petch", monospace; font-weight: 600; font-size: .66rem; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+    .status.pronto { color: var(--verde); }
+    .status.andamento { color: var(--holo); }
+    .status.breve { color: var(--ambar); }
     .tags { display: flex; flex-wrap: wrap; gap: 6px; }
-    .tag { font-family: "JetBrains Mono", monospace; font-size: .74rem; padding: 3px 8px; border-radius: 6px; background: var(--line); color: var(--text); }
+    .tag { font-family: "Chakra Petch", monospace; font-size: .7rem; letter-spacing: .06em; padding: 2px 8px; border: 1px solid var(--linha); color: #b9c6e0; }
+    .vazio { color: var(--mudo); padding: 32px; text-align: center; grid-column: 1 / -1; }
 
-    .status { font-size: .74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
-    .status.pronto { background: var(--ok-soft); color: var(--ok); }
-    .status.breve { background: var(--warn-soft); color: var(--warn); }
-    .status.andamento { background: var(--accent-soft); color: var(--accent); }
-
-    /* grade de projetos */
-    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
-    .card {
-      background: var(--bg-2); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px;
-      display: flex; flex-direction: column; gap: 10px;
-    }
-    .card .cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .card h3 { font-size: 1.08rem; }
-    .card p { color: var(--muted); font-size: .93rem; flex: 1; }
-    .card .foco { font-size: .82rem; color: var(--text); border-top: 1px solid var(--line); padding-top: 10px; }
-    .card .foco b { color: var(--accent); font-weight: 600; }
-
-    /* o que faço */
-    .colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .bloco { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
-    .bloco h3 { font-size: 1rem; margin-bottom: 6px; }
-    .bloco p { color: var(--muted); font-size: .93rem; }
-    @media (max-width: 760px) { .colunas { grid-template-columns: 1fr; } }
-    .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
-    .stack span { border: 1px solid var(--line); background: var(--bg-2); padding: 6px 12px; border-radius: 999px; font-size: .88rem; }
+    /* holoprojeção (modal) */
+    dialog { border: 0; padding: 0; background: transparent; color: var(--texto); width: min(780px, 94vw); max-width: none; margin: auto; }
+    dialog::backdrop { background: rgba(0,0,0,.75); backdrop-filter: blur(4px); }
+    dialog[open] .holo { animation: projetar .35s cubic-bezier(.2,.8,.2,1); }
+    @keyframes projetar { from { opacity: 0; transform: scaleY(.04); filter: brightness(2); } to { opacity: 1; transform: none; filter: none; } }
+    dialog .holo { max-height: 92vh; overflow: auto; background: rgba(8,14,28,.94); }
+    dialog .capa img { width: 100%; max-height: 260px; object-fit: cover; object-position: top; }
+    dialog .conteudo { padding: 22px 24px 26px; display: grid; gap: 14px; }
+    dialog h3 { font-family: "Michroma", sans-serif; font-weight: 400; font-size: 1.25rem; letter-spacing: .06em; text-transform: uppercase; line-height: 1.35; }
+    .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .nums div { border: 1px solid var(--linha); padding: 10px 12px; }
+    .nums b { display: block; font-family: "Michroma", sans-serif; font-weight: 400; color: var(--holo); font-size: 1.15rem; }
+    .nums span { font-size: .74rem; color: var(--mudo); }
+    dialog ul { list-style: none; display: grid; gap: 6px; font-size: .93rem; }
+    dialog li { padding-left: 18px; position: relative; }
+    dialog li::before { content: ""; position: absolute; left: 0; top: .7em; width: 8px; height: 1px; background: var(--holo); box-shadow: var(--brilho-holo); }
+    .fechar { background: transparent; border: 1px solid var(--linha-2); color: var(--texto); font: 600 .7rem "Chakra Petch"; letter-spacing: .2em; padding: 6px 10px; cursor: pointer; }
+    .fechar:hover { border-color: var(--holo); color: var(--holo); }
 
     /* contato */
-    .contato { display: flex; flex-wrap: wrap; gap: 10px; }
-    footer { padding: 32px 0 48px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+    .canal { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding: 30px; }
+    .canal h2 { font-size: clamp(1.2rem, 2.6vw, 1.6rem); margin-top: 6px; }
+    .canal p { color: var(--mudo); margin-top: 6px; }
+    footer { padding: 30px 0 48px; text-align: center; font-family: "Chakra Petch", monospace; font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--mudo); }
   </style>
 </head>
 <body>
+  <div id="salto" aria-hidden="true">
+    <canvas id="salto-cv"></canvas>
+    <p id="salto-txt">Há pouco tempo, num banco de dados não tão distante...</p>
+    <button type="button" id="pular-salto">Pular</button>
+  </div>
+  <canvas id="ceu" aria-hidden="true"></canvas>
   <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 
   <header class="topo">
     <div class="wrap">
-      <a class="marca" href="#">yuri<span>.</span>dados</a>
+      <a class="marca" href="#" aria-label="Início"><i aria-hidden="true"></i><span class="display">Yuri Alexander</span></a>
       <nav aria-label="Seções">
-        <a href="#projetos">Projetos</a>
-        <a class="opc" href="#sobre">O que faço</a>
-        <a class="opc" href="#contato">Contato</a>
-        <button class="tema-btn" id="tema" type="button" aria-label="Alternar tema claro e escuro">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-        </button>
+        <a href="#missoes">Missões</a>
+        <a class="opc" href="#bordo">Registro</a>
+        <a class="opc" href="#canal">Contato</a>
       </nav>
     </div>
   </header>
 
   <main id="conteudo">
     <div class="hero">
-      <div class="wrap">
+      <div class="wrap hero-grid">
         <div>
-          <span class="selo"><i></i> Assistente de Migração de Dados · GestãoDS</span>
-          <h1>Eu pego dados bagunçados e entrego <em>organizados</em>, sem perder nada no caminho.</h1>
-          <p class="lead">Sou o Yuri, de Santa Maria/RS. Trabalho com migração de dados e ETL em Python, estudo Ciência da Computação na UFN e estou construindo meu caminho para a Engenharia de Dados.</p>
+          <p class="abertura">Episódio I · Rumo à Engenharia de Dados</p>
+          <h1 class="display">Migração e ETL<span>de dados</span></h1>
+          <div class="sabre" style="--atraso:.3s"></div>
+          <p class="lead">Sou o Yuri. Pego dados de sistemas legados, limpo, transformo e levo pra um banco novo sem perder nada no caminho. Próximo destino: Engenharia de Dados.</p>
           <div class="acoes">
-            <a class="btn prim" href="#projetos">Ver projetos</a>
-            <a class="btn" href="https://github.com/yuyukiin" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
-              GitHub
-            </a>
+            <a class="btn prim" href="#missoes">Ver missões</a>
+            <a class="btn" href="https://github.com/yuyukiin" target="_blank" rel="noopener">GitHub</a>
             <a class="btn" href="https://www.linkedin.com/in/yuyu-alexander/" target="_blank" rel="noopener">LinkedIn</a>
           </div>
         </div>
-        <div class="avatar"><img src="assets/avatar.png" alt="Ilustração do Yuri tomando chimarrão" width="408" height="612" /></div>
+
+        <aside class="holo piloto" aria-label="Dossiê do piloto">
+          <div class="holo-cab"><span class="hud">Dossiê do piloto</span><span class="cod">ID · YA-0001</span></div>
+          <div class="corpo">
+            <div class="foto"><img src="assets/avatar-cavaleiro.webp" alt="Ilustração do Yuri de manto escuro segurando uma espada de energia verde" width="540" height="820" /></div>
+            <ul class="dados-piloto">
+              <li><span>Função</span>Assistente de Migração de Dados</li>
+              <li><span>Base</span>GestãoDS · Santa Maria, RS</li>
+              <li><span>Formação</span>Ciência da Computação · UFN</li>
+            </ul>
+          </div>
+          <ul class="sistemas" id="sistemas" aria-label="Especialidades"></ul>
+        </aside>
       </div>
     </div>
 
-    <section id="projetos">
+    <section class="sec" id="bordo" aria-labelledby="bordo-t">
       <div class="wrap">
         <div class="sec-cab">
-          <small>Projetos</small>
-          <h2>O que já está no ar</h2>
-          <p>Cada projeto aqui é público, com código aberto e documentação. Os que ainda estão em construção aparecem como “em breve”.</p>
+          <span class="hud">Telemetria</span>
+          <h2 id="bordo-t" class="display">Arsenal e registro de bordo</h2>
         </div>
-
-        <article class="destaque" aria-labelledby="ficha-titulo">
-          <a class="img" href="https://yuyukiin.github.io/ficha-editavel-justice-league-unlimited-rpg/" target="_blank" rel="noopener">
-            <img src="assets/ficha-jlu-capa.png" alt="A ficha do Justice League Unlimited RPG aberta no computador e no celular" width="1600" height="820" loading="lazy" />
-          </a>
-          <div class="txt">
-           <div class="col">
-            <div class="tags"><span class="status pronto">No ar · v2.3.5</span></div>
-            <h3 id="ficha-titulo">Ficha RPG Liga da Justiça</h3>
-            <p>Uma ficha de personagem editável e automatizada para o <i>Justice League Unlimited RPG</i>. Li o livro básico inteiro, extraí as regras, custos e tabelas e transformei tudo em dados estruturados que um motor de cálculo valida em tempo real.</p>
-            <div class="numeros">
-              <div><b>92</b><span>poderes modelados</span></div>
-              <div><b>15 + 15</b><span>origens e arquétipos</span></div>
-              <div><b>77</b><span>traços, limitações e conhecimentos</span></div>
-            </div>
-           </div>
-           <div class="col">
-            <ul>
-              <li>Regras do livro separadas em módulos de dados (<code>js/data/</code>) e um motor de validação que aponta a página de cada regra</li>
-              <li>Salvamento local, exportação e importação em JSON com migração de versões antigas</li>
-              <li>Testes automáticos dos cálculos e teste no navegador rodando no GitHub Actions</li>
-              <li>Mesa ao vivo entre jogador e mestre via WebRTC, sem servidor guardando dados</li>
-            </ul>
-            <div class="tags">
-              <span class="tag">JavaScript</span><span class="tag">JSON</span><span class="tag">node:test</span><span class="tag">Playwright</span><span class="tag">GitHub Actions</span><span class="tag">PWA</span>
-            </div>
-            <div class="acoes" style="margin-top:4px">
-              <a class="btn prim" href="https://yuyukiin.github.io/ficha-editavel-justice-league-unlimited-rpg/" target="_blank" rel="noopener">Abrir a ficha</a>
-              <a class="btn" href="https://github.com/yuyukiin/ficha-editavel-justice-league-unlimited-rpg" target="_blank" rel="noopener">Ver o código</a>
-            </div>
-           </div>
+        <div class="duas">
+          <div class="holo">
+            <div class="holo-cab"><span class="hud">Arsenal</span><span class="cod">STACK</span></div>
+            <div id="arsenal"></div>
+            <p class="legenda" style="padding-top:12px">Clique numa tecnologia para ver as missões que usam ela.</p>
           </div>
-        </article>
-
-        <div class="sec-cab" style="margin-top:48px;margin-bottom:0">
-          <h2>Em construção</h2>
-          <p>Projetos de dados que estou desenvolvendo agora. Todos seguem o mesmo padrão: testes, logs, saída estruturada e uso ético.</p>
-        </div>
-        <div class="grade" id="grade"></div>
-      </div>
-    </section>
-
-    <section id="sobre">
-      <div class="wrap">
-        <div class="sec-cab">
-          <small>O que faço</small>
-          <h2>Dados de sistemas legados para bancos novos</h2>
-          <p>No dia a dia eu migro dados de clientes entre sistemas de gestão na área da saúde. É trabalho de engenharia de dados na prática: extrair, limpar, transformar, carregar e provar que nada se perdeu.</p>
-        </div>
-        <div class="colunas">
-          <div class="bloco"><h3>ETL em Python</h3><p>Pipelines com Python e pandas para extrair, transformar e carregar dados entre sistemas.</p></div>
-          <div class="bloco"><h3>Conversão entre bancos</h3><p>Firebird, SQL Server, MySQL e PostgreSQL: mapeamento de esquemas, tipos e chaves.</p></div>
-          <div class="bloco"><h3>Automação e validação</h3><p>Scripts e ferramentas internas que automatizam a migração e conferem o resultado.</p></div>
-        </div>
-        <div class="stack" aria-label="Tecnologias">
-          <span>Python</span><span>pandas</span><span>PostgreSQL</span><span>SQL Server</span><span>MySQL</span><span>Firebird</span><span>MongoDB</span><span>AWS</span><span>Docker</span><span>DBeaver</span><span>Git</span>
+          <div class="holo">
+            <div class="holo-cab"><span class="hud">Registro de bordo</span><span class="cod">LOG</span></div>
+            <ol class="bordo" id="jornada"></ol>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="contato">
+    <section class="sec" id="missoes" aria-labelledby="missoes-t">
       <div class="wrap">
         <div class="sec-cab">
-          <small>Contato</small>
-          <h2>Vamos conversar</h2>
-          <p>Aberto a conversas sobre engenharia de dados, migração e oportunidades na área.</p>
+          <span class="hud">Arquivo de missões</span>
+          <h2 id="missoes-t" class="display">Projetos</h2>
+          <p>Selecione uma missão para abrir a holoprojeção com os detalhes. Os filtros mantêm o arquivo organizado conforme ele cresce.</p>
         </div>
-        <div class="contato">
-          <a class="btn prim" href="mailto:yuricostamachado7@gmail.com">yuricostamachado7@gmail.com</a>
-          <a class="btn" href="https://www.linkedin.com/in/yuyu-alexander/" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="btn" href="https://github.com/yuyukiin" target="_blank" rel="noopener">GitHub</a>
+        <div class="filtros" role="group" aria-label="Filtrar missões">
+          <div id="chips" style="display:contents"></div>
+          <span class="sep" aria-hidden="true"></span>
+          <label class="hud" for="filtro-tec" style="color:var(--mudo)">Tecnologia</label>
+          <select id="filtro-tec"><option value="">Todas</option></select>
+        </div>
+        <div class="missoes" id="grade"></div>
+      </div>
+    </section>
+
+    <section class="sec" id="canal" aria-labelledby="canal-t">
+      <div class="wrap">
+        <div class="holo canal">
+          <div>
+            <span class="hud">Canal aberto</span>
+            <h2 id="canal-t" class="display">Precisa de alguém na tripulação?</h2>
+            <p>Aberto a conversas sobre engenharia de dados, migração e oportunidades na área.</p>
+          </div>
+          <div class="acoes" style="margin:0">
+            <!-- CONTATO_EMAIL -->
+            <a class="btn prim" href="https://www.linkedin.com/in/yuyu-alexander/" target="_blank" rel="noopener">LinkedIn</a>
+            <a class="btn" href="https://github.com/yuyukiin" target="_blank" rel="noopener">GitHub</a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <div class="wrap">Yuri Alexander · Santa Maria, RS</div>
-  </footer>
+  <footer>Yuri Alexander · Santa Maria, RS · feito à mão, com chimarrão</footer>
+
+  <dialog id="modal" aria-labelledby="modal-titulo">
+    <div class="holo">
+      <div class="holo-cab"><span class="hud" id="modal-cod">Holoprojeção</span><button class="fechar" type="button" id="fechar">Fechar ✕</button></div>
+      <div id="modal-corpo"></div>
+    </div>
+  </dialog>
 
   <script>
-    /* PROJETOS — edite aqui. status: "breve" | "andamento" | "pronto".
-       Quando um projeto ficar pronto, preencha link/codigo e mude o status. */
+    /* ==================================================================
+       DADOS — edite só aqui.
+       ================================================================== */
+
+    // Estados: "op" = em operação (uso no trabalho), "tr" = em treinamento, "fila" = na fila
+    const ESTADO = { op: "Em operação", tr: "Em treinamento", fila: "Na fila" };
+
+    const ESPECIALIDADES = [
+      ["ETL em Python e pandas", "op"],
+      ["Conversão entre bancos", "op"],
+      ["Automação e validação de migrações", "op"],
+      ["Pipelines de Engenharia de Dados", "tr"],
+    ];
+
+    const ARSENAL = {
+      op: ["Python", "pandas", "SQL Server", "PostgreSQL", "MySQL", "Firebird", "DBeaver", "Git"],
+      tr: ["Docker", "MongoDB", "AWS"],
+    };
+
+    const JORNADA = [
+      { data: "2027", titulo: "Formatura em Ciência da Computação", texto: "UFN · TCC sobre inferência de esquema em bancos legados" },
+      { data: "AGO/2026", titulo: "Efetivado como Assistente de Migração de Dados", texto: "ETL em Python entre Firebird, SQL Server, MySQL e PostgreSQL", agora: true },
+      { data: "ANTES", titulo: "Estágio em migração de dados", texto: "GestãoDS" },
+      { data: "PRÓXIMO", titulo: "Engenharia de Dados", texto: "pipelines, ingestão e qualidade de dados" },
+    ];
+
+    // status: "pronto" | "andamento" | "breve"
     const PROJETOS = [
       {
+        id: "ficha-jlu",
+        nome: "Ficha RPG Liga da Justiça",
+        status: "pronto",
+        resumo: "Ficha editável e automatizada para o Justice League Unlimited RPG, com as regras do livro básico transformadas em dados.",
+        capa: "assets/ficha-jlu-capa.png",
+        numeros: [["92", "poderes modelados"], ["15 + 15", "origens e arquétipos"], ["77", "traços, limitações e conhecimentos"]],
+        detalhes: [
+          "Li o livro básico inteiro e extraí regras, custos e tabelas para módulos de dados estruturados (js/data/).",
+          "Um motor de cálculo valida a ficha em tempo real e aponta a página do livro de cada regra.",
+          "Salvamento local, exportação e importação em JSON com migração de versões antigas.",
+          "Testes automáticos dos cálculos e teste no navegador rodando no GitHub Actions a cada push.",
+          "Mesa ao vivo entre jogador e mestre via WebRTC, sem servidor guardando dados.",
+        ],
+        tags: ["JavaScript", "JSON", "node:test", "Playwright", "GitHub Actions"],
+        link: "https://yuyukiin.github.io/ficha-editavel-justice-league-unlimited-rpg/",
+        codigo: "https://github.com/yuyukiin/ficha-editavel-justice-league-unlimited-rpg",
+      },
+      {
+        id: "schema-inspector",
+        nome: "Schema Inspector",
+        status: "andamento",
+        resumo: "TCC: infere automaticamente o esquema de bancos legados sem documentação.",
+        detalhes: ["Engenharia reversa de bancos sem documentação: tabelas, tipos, chaves e relacionamentos."],
+        tags: ["Python", "SQL"],
+      },
+      {
+        id: "garimpo",
         nome: "Garimpo",
         status: "breve",
-        descricao: "Cola um link, vê todas as imagens da página e escolhe quais baixar e em que qualidade. Saída em .zip com manifest JSON/CSV.",
-        foco: "coleta assíncrona, deduplicação por hash, saída estruturada",
+        resumo: "Cola um link, vê todas as imagens da página e escolhe quais baixar e em que qualidade.",
+        detalhes: [
+          "Coleta assíncrona com httpx e deduplicação determinística por SHA-256.",
+          "Saída estruturada: .zip com manifest JSON e CSV.",
+          "Respeita robots.txt, tem proteção contra SSRF e user-agent identificado.",
+          "Interface web e CLI sobre o mesmo núcleo, com testes e CI.",
+        ],
         tags: ["Python", "httpx", "FastAPI", "pytest"],
       },
       {
+        id: "sentinela",
         nome: "Sentinela",
         status: "breve",
-        descricao: "Varre um site (próprio ou com autorização) e aponta dados sensíveis expostos, como CPF, e-mail, telefone e chaves de API, com relatório por nível de risco.",
-        foco: "qualidade e governança de dados, LGPD",
-        tags: ["Python", "regex", "relatórios"],
+        resumo: "Varre um site (próprio ou com autorização) e aponta dados sensíveis expostos, com relatório por nível de risco.",
+        detalhes: ["Detecta CPF, e-mail, telefone e chaves de API expostos.", "Relatório por severidade, com foco em LGPD e governança de dados."],
+        tags: ["Python", "Regex", "LGPD"],
       },
       {
+        id: "puxa",
         nome: "Puxa",
         status: "breve",
-        descricao: "Baixa vídeos de páginas com vídeo público, escolhendo a qualidade. Sem burlar DRM.",
-        foco: "ingestão de mídia, filas e progresso",
+        resumo: "Baixa vídeos de páginas com vídeo público, escolhendo a qualidade. Sem burlar DRM.",
+        detalhes: ["Base yt-dlp, foco na escolha de qualidade e no progresso do download."],
         tags: ["Python", "yt-dlp"],
-      },
-      {
-        nome: "Schema Inspector",
-        status: "andamento",
-        descricao: "TCC: infere automaticamente o esquema de bancos legados sem documentação.",
-        foco: "modelagem e engenharia reversa de bancos",
-        tags: ["Python", "SQL"],
       },
     ];
 
-    const ROTULO = { breve: "Em breve", andamento: "Em andamento", pronto: "No ar" };
-    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    /* ================================================================== */
+    const ROTULO = { pronto: "Concluída", andamento: "Em andamento", breve: "Em breve" };
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    const $ = (id) => document.getElementById(id);
+    const reduzido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const codigo = (i) => "MSN-" + String(i + 1).padStart(3, "0");
 
-    document.getElementById("grade").innerHTML = PROJETOS.map((p) => `
-      <article class="card">
-        <div class="cab"><h3>${esc(p.nome)}</h3><span class="status ${p.status}">${ROTULO[p.status]}</span></div>
-        <p>${esc(p.descricao)}</p>
-        <div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-        <div class="foco"><b>Foco em dados:</b> ${esc(p.foco)}</div>
-        ${p.link ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir</a>` : ""}
-      </article>`).join("");
+    $("sistemas").innerHTML = ESPECIALIDADES.map(([n, e]) =>
+      `<li>${esc(n)}<span class="estado ${e}">${ESTADO[e]}</span></li>`).join("");
+    const missoesCom = (t) => PROJETOS.filter((p) => p.tags.some((x) => x.toLowerCase() === t.toLowerCase())).length;
+    $("arsenal").innerHTML = Object.entries(ARSENAL).map(([e, lista]) => `
+      <div class="grupo"><span class="estado ${e}">${ESTADO[e]}</span><div class="pecas">${lista.map((t) => {
+        const n = missoesCom(t);
+        return n ? `<button class="peca" type="button" data-tec="${esc(t)}">${esc(t)}<small>${n} ${n > 1 ? "missões" : "missão"}</small></button>` : `<span class="peca">${esc(t)}</span>`;
+      }).join("")}</div></div>`).join("");
+    $("jornada").innerHTML = JORNADA.map((j) =>
+      `<li class="${j.agora ? "agora" : ""}"><span class="data">${esc(j.data)}</span><div><b>${esc(j.titulo)}</b><small>${esc(j.texto)}</small></div></li>`).join("");
 
-    document.getElementById("tema").addEventListener("click", () => {
-      const novo = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro";
-      document.documentElement.dataset.tema = novo;
-      localStorage.setItem("tema", novo);
+    // ----- filtros e grade -----
+    const estado = { status: "", tec: "" };
+    const opcoes = [["", "Todas"], ["pronto", "Concluídas"], ["andamento", "Em andamento"], ["breve", "Em breve"]];
+    const conta = (s) => PROJETOS.filter((p) => !s || p.status === s).length;
+    const desenharChips = () => {
+      $("chips").innerHTML = opcoes.map(([v, r]) =>
+        `<button class="chip" type="button" data-status="${v}" aria-pressed="${estado.status === v}">${r}<span class="n">${conta(v)}</span></button>`).join("");
+    };
+    const tecs = [...new Set(PROJETOS.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b));
+    $("filtro-tec").insertAdjacentHTML("beforeend", tecs.map((t) => `<option>${esc(t)}</option>`).join(""));
+
+    function desenharGrade() {
+      const lista = PROJETOS.map((p, i) => ({ ...p, cod: codigo(i) }))
+        .filter((p) => (!estado.status || p.status === estado.status) && (!estado.tec || p.tags.includes(estado.tec)));
+      $("grade").innerHTML = lista.length ? lista.map((p) => `
+        <button class="holo missao" type="button" data-id="${p.id}" aria-haspopup="dialog">
+          <div class="capa">${p.capa ? `<img src="${esc(p.capa)}" alt="" loading="lazy" />` : `<span class="radar" aria-hidden="true"></span>`}</div>
+          <div class="corpo">
+            <div class="topo-m"><span class="cod">${p.cod}</span><span class="status ${p.status}">${ROTULO[p.status]}</span></div>
+            <h3>${esc(p.nome)}</h3>
+            <p>${esc(p.resumo)}</p>
+            <div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+          </div>
+        </button>`).join("") : `<p class="vazio">Nenhuma missão encontrada nesse setor. Ainda.</p>`;
+    }
+    $("chips").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-status]"); if (!b) return;
+      estado.status = b.dataset.status; desenharChips(); desenharGrade();
     });
+    $("filtro-tec").addEventListener("change", (e) => { estado.tec = e.target.value; desenharGrade(); });
+
+    // ----- holoprojeção -----
+    function abrir(id) {
+      const i = PROJETOS.findIndex((x) => x.id === id); if (i < 0) return;
+      const p = PROJETOS[i];
+      $("modal-cod").textContent = "Holoprojeção · " + codigo(i);
+      $("modal-corpo").innerHTML = `
+        ${p.capa ? `<div class="capa"><img src="${esc(p.capa)}" alt="Imagem do projeto ${esc(p.nome)}" /></div>` : ""}
+        <div class="conteudo">
+          <span class="status ${p.status}">${ROTULO[p.status]}</span>
+          <h3 id="modal-titulo">${esc(p.nome)}</h3>
+          <p style="color:var(--mudo)">${esc(p.resumo)}</p>
+          ${p.numeros ? `<div class="nums">${p.numeros.map(([n, l]) => `<div><b>${esc(n)}</b><span>${esc(l)}</span></div>`).join("")}</div>` : ""}
+          ${p.detalhes ? `<ul>${p.detalhes.map((d) => `<li>${esc(d)}</li>`).join("")}</ul>` : ""}
+          <div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+          <div class="acoes" style="margin-top:6px">
+            ${p.link ? `<a class="btn prim" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir o projeto</a>` : ""}
+            ${p.codigo ? `<a class="btn" href="${esc(p.codigo)}" target="_blank" rel="noopener">Ver o código</a>` : ""}
+            ${!p.link && !p.codigo ? `<span class="hud" style="color:var(--ambar)">Transmissão ainda não disponível</span>` : ""}
+          </div>
+        </div>`;
+      if (!$("modal").open) $("modal").showModal();
+      history.replaceState(null, "", "#" + p.id);
+    }
+    $("grade").addEventListener("click", (e) => { const c = e.target.closest("[data-id]"); if (c) abrir(c.dataset.id); });
+    $("fechar").addEventListener("click", () => $("modal").close());
+    $("modal").addEventListener("click", (e) => { if (e.target === $("modal")) $("modal").close(); });
+    $("modal").addEventListener("close", () => history.replaceState(null, "", location.pathname));
+
+    // ----- céu estrelado com paralaxe -----
+    (() => {
+      const cv = $("ceu"), ctx = cv.getContext("2d");
+      let W, H, dpr, estrelas = [], rolagem = 0;
+      function criar() {
+        dpr = Math.min(devicePixelRatio || 1, 2);
+        W = cv.width = innerWidth * dpr; H = cv.height = innerHeight * dpr;
+        estrelas = Array.from({ length: Math.round(innerWidth * innerHeight / 2200) }, () => {
+          const c = Math.random() < .65 ? 0 : Math.random() < .8 ? 1 : 2;
+          return { x: Math.random() * W, y: Math.random() * H, c, r: [.5, .9, 1.4][c] * dpr * (.7 + Math.random() * .6), f: Math.random() * 6.3, v: .3 + Math.random() * 1.4, azul: Math.random() < .25 };
+        });
+      }
+      function desenhar(t) {
+        ctx.clearRect(0, 0, W, H);
+        const par = [.02, .06, .14];
+        for (const s of estrelas) {
+          const y = ((s.y - rolagem * par[s.c] * dpr) % H + H) % H;
+          const a = reduzido ? .8 : .55 + .45 * Math.sin(t / 1000 * s.v + s.f);
+          ctx.beginPath(); ctx.arc(s.x, y, s.r, 0, 6.283);
+          ctx.fillStyle = s.azul ? `rgba(170,215,255,${a * .9})` : `rgba(255,255,255,${a * (s.c ? .95 : .6)})`; ctx.fill();
+        }
+      }
+      let raf;
+      const loop = (t) => { desenhar(t); raf = requestAnimationFrame(loop); };
+      addEventListener("resize", criar);
+      addEventListener("scroll", () => { rolagem = scrollY; if (reduzido) desenhar(0); }, { passive: true });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) cancelAnimationFrame(raf); else if (!reduzido) raf = requestAnimationFrame(loop); });
+      criar();
+      if (reduzido) desenhar(0); else raf = requestAnimationFrame(loop);
+    })();
+
+    // ----- entrada: frase de abertura + salto para o hiperespaço (uma vez por sessão) -----
+    (() => {
+      const el = $("salto");
+      const terminar = () => { el.classList.add("fim"); sessionStorage.setItem("saltou", "1"); setTimeout(() => el.remove(), 700); };
+      if (reduzido || sessionStorage.getItem("saltou")) { el.remove(); return; }
+      $("pular-salto").addEventListener("click", terminar);
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.contains(el)) terminar(); }, { once: true });
+      const cv = $("salto-cv"), ctx = cv.getContext("2d");
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr, cx = W / 2, cy = H / 2;
+      const linhas = Array.from({ length: 420 }, () => ({ a: Math.random() * 6.283, d: Math.random() * Math.max(W, H) * .5 + 4 }));
+      const inicio = performance.now() + 1600; // tempo para ler a frase
+      setTimeout(() => { $("salto-txt").style.opacity = 0; }, 1500);
+      function quadro(t) {
+        if (!document.body.contains(el)) return;
+        const k = Math.max(0, (t - inicio) / 1000);
+        ctx.fillStyle = `rgba(0,0,0,${k ? .25 : 1})`; ctx.fillRect(0, 0, W, H);
+        const vel = 1 + Math.pow(k * 4, 2.2);
+        for (const l of linhas) {
+          const d0 = l.d, d1 = l.d + vel * dpr * 2.5;
+          ctx.strokeStyle = `rgba(${200 + Math.random() * 55},${225 + Math.random() * 30},255,${Math.min(1, .3 + k)})`;
+          ctx.lineWidth = dpr * (k ? 1.2 : 1);
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(l.a) * d0, cy + Math.sin(l.a) * d0); ctx.lineTo(cx + Math.cos(l.a) * d1, cy + Math.sin(l.a) * d1); ctx.stroke();
+          if (k) { l.d += vel * dpr; if (l.d > Math.max(W, H)) l.d = Math.random() * 30; }
+        }
+        if (k > 1.1) { ctx.fillStyle = `rgba(220,240,255,${Math.min(1, (k - 1.1) * 3)})`; ctx.fillRect(0, 0, W, H); }
+        if (k > 1.5) return terminar();
+        requestAnimationFrame(quadro);
+      }
+      requestAnimationFrame(quadro);
+    })();
+
+    $("arsenal").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-tec]"); if (!b) return;
+      const sel = $("filtro-tec"); const op = [...sel.options].find((o) => o.value.toLowerCase() === b.dataset.tec.toLowerCase());
+      estado.tec = op ? op.value : ""; sel.value = estado.tec; estado.status = "";
+      desenharChips(); desenharGrade(); $("missoes").scrollIntoView({ behavior: reduzido ? "auto" : "smooth" });
+    });
+
+    desenharChips(); desenharGrade();
+    if (location.hash.length > 1) abrir(location.hash.slice(1));
   </script>
 </body>
 </html>

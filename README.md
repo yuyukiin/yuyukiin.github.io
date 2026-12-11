@@ -6,7 +6,7 @@ Página única, sem build e sem dependências: HTML, CSS e JavaScript puro, com 
 
 ## Como atualizar os projetos
 
-Os cards de "Em construção" vêm do array `PROJETOS` no fim do `index.html`. Para publicar um projeto novo, mude o `status` para `"pronto"` e preencha `link`.
+Tudo que muda com frequência fica nas listas do começo do script no `index.html`: `ESPECIALIDADES`, `ARSENAL`, `JORNADA` e `PROJETOS`. Para publicar um projeto, mude o `status` para `"pronto"` e preencha `link` e `codigo`.
 
 ## Rodar localmente
 
