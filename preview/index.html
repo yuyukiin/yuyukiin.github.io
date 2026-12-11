@@ -10,7 +10,7 @@
   <meta property="og:description" content="Migração de dados, ETL em Python e um arquivo de missões com os projetos." />
   <meta property="og:image" content="../assets/ficha-jlu-capa.png" />
   <meta name="theme-color" content="#03040a" />
-  <link rel="icon" href="../assets/avatar.png" />
+  <link rel="icon" href="../assets/avatar-cavaleiro.webp" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Chakra+Petch:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -92,9 +92,9 @@
     .btn.prim:hover { background: #a8e6ff; }
 
     .piloto { padding: 0; }
-    .piloto .corpo { padding: 22px; display: grid; grid-template-columns: 120px 1fr; gap: 18px; align-items: center; }
-    .piloto .foto { width: 120px; height: 150px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border: 1px solid var(--linha-2); background: radial-gradient(circle at 50% 35%, rgba(127,216,255,.25), transparent 70%); }
-    .piloto .foto img { height: 95%; width: auto; filter: saturate(.9) contrast(1.05); }
+    .piloto .corpo { padding: 22px; display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; }
+    .piloto .foto { width: 140px; height: 190px; overflow: hidden; border: 1px solid var(--linha-2); background: radial-gradient(circle at 30% 30%, rgba(80,255,110,.18), transparent 65%), radial-gradient(circle at 60% 40%, rgba(127,216,255,.18), transparent 70%); }
+    .piloto .foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 8%; }
     .dados-piloto { list-style: none; display: grid; gap: 8px; font-size: .9rem; }
     .dados-piloto li span { display: block; font-family: "Chakra Petch", monospace; font-size: .66rem; letter-spacing: .18em; text-transform: uppercase; color: var(--mudo); }
     .sistemas { list-style: none; padding: 4px 22px 22px; display: grid; gap: 8px; }
@@ -232,7 +232,7 @@
         <aside class="holo piloto" aria-label="Dossiê do piloto">
           <div class="holo-cab"><span class="hud">Dossiê do piloto</span><span class="cod">ID · YA-0001</span></div>
           <div class="corpo">
-            <div class="foto"><img src="../assets/avatar.png" alt="Ilustração do Yuri tomando chimarrão" width="408" height="612" /></div>
+            <div class="foto"><img src="../assets/avatar-cavaleiro.webp" alt="Ilustração do Yuri de manto escuro segurando uma espada de energia verde" width="540" height="820" /></div>
             <ul class="dados-piloto">
               <li><span>Função</span>Assistente de Migração de Dados</li>
               <li><span>Base</span>GestãoDS · Santa Maria, RS</li>
