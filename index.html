@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yuri Alexander · Dados e ETL em Python</title>
+  <meta name="description" content="Portfólio do Yuri Alexander: migração de dados, ETL em Python e projetos rumo à Engenharia de Dados." />
+  <meta property="og:title" content="Yuri Alexander · Dados e ETL em Python" />
+  <meta property="og:description" content="Migração de dados, ETL em Python e projetos rumo à Engenharia de Dados." />
+  <meta property="og:image" content="assets/ficha-jlu-capa.png" />
+  <meta name="theme-color" content="#0e0e12" />
+  <link rel="icon" href="assets/avatar.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    // aplica o tema antes de pintar, para não piscar
+    (() => {
+      const salvo = localStorage.getItem("tema");
+      const escuro = salvo ? salvo === "escuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.tema = escuro ? "escuro" : "claro";
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --bg-2: #ffffff;
+      --line: #e6e6ea;
+      --text: #17171c;
+      --muted: #5d5d6b;
+      --accent: #a512c4;
+      --accent-soft: #f6e8fa;
+      --ok: #157f3b;
+      --ok-soft: #e4f5ea;
+      --warn: #8a5a00;
+      --warn-soft: #fbf0d9;
+      --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
+      --radius: 14px;
+      --maxw: 1080px;
+    }
+    [data-tema="escuro"] {
+      --bg: #0e0e12;
+      --bg-2: #16161c;
+      --line: #2a2a33;
+      --text: #ececf1;
+      --muted: #a2a2b0;
+      --accent: #e070f8;
+      --accent-soft: #2c1533;
+      --ok: #5fd68a;
+      --ok-soft: #13291b;
+      --warn: #f0c060;
+      --warn-soft: #2d2410;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+    body {
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: var(--maxw); margin: 0 auto; padding: 0 24px; }
+    .pular { position: absolute; left: -999px; top: 8px; background: var(--accent); color: #fff; padding: 8px 12px; border-radius: 8px; }
+    .pular:focus { left: 8px; z-index: 10; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+    /* topo */
+    header.topo {
+      position: sticky; top: 0; z-index: 5;
+      background: color-mix(in srgb, var(--bg) 85%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    header.topo .wrap { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+    .marca { font-weight: 700; text-decoration: none; letter-spacing: -.01em; }
+    .marca span { color: var(--accent); }
+    nav { display: flex; gap: 4px; align-items: center; }
+    nav a { text-decoration: none; color: var(--muted); font-size: .92rem; padding: 6px 10px; border-radius: 8px; }
+    nav a:hover { color: var(--text); background: var(--line); }
+    .tema-btn {
+      border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+      width: 36px; height: 36px; border-radius: 10px; cursor: pointer; display: grid; place-items: center; margin-left: 6px;
+    }
+    .tema-btn svg { width: 18px; height: 18px; }
+    @media (max-width: 640px) { nav a.opc { display: none; } }
+
+    /* hero */
+    .hero { padding: 72px 0 56px; }
+    .hero .wrap { display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center; }
+    .selo {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: .82rem; color: var(--muted); border: 1px solid var(--line); background: var(--bg-2);
+      padding: 4px 12px; border-radius: 999px; margin-bottom: 20px;
+    }
+    .selo i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); display: inline-block; }
+    h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); line-height: 1.12; letter-spacing: -.03em; font-weight: 700; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .hero p.lead { margin-top: 18px; font-size: 1.12rem; color: var(--muted); max-width: 58ch; }
+    .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none; font-weight: 600; font-size: .95rem;
+      padding: 10px 18px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); transition: transform .15s, border-color .15s;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: var(--muted); }
+    .btn.prim { background: var(--accent); border-color: var(--accent); color: #fff; }
+    [data-tema="escuro"] .btn.prim { color: #1a0620; }
+    .btn svg { width: 16px; height: 16px; }
+    .avatar {
+      width: 210px; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, var(--accent-soft), var(--bg-2) 70%);
+      border: 1px solid var(--line); box-shadow: var(--shadow);
+    }
+    .avatar img { width: 82%; margin: 14% auto 0; image-rendering: auto; }
+    @media (max-width: 760px) {
+      .hero { padding: 48px 0 40px; }
+      .hero .wrap { grid-template-columns: 1fr; }
+      .avatar { width: 140px; order: -1; }
+    }
+
+    /* seções */
+    section { padding: 56px 0; border-top: 1px solid var(--line); }
+    .sec-cab { margin-bottom: 28px; }
+    .sec-cab small { font-family: "JetBrains Mono", monospace; color: var(--accent); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+    h2 { font-size: 1.7rem; letter-spacing: -.02em; margin-top: 4px; }
+    .sec-cab p { color: var(--muted); margin-top: 6px; max-width: 62ch; }
+
+    /* destaque */
+    .destaque {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 0;
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .destaque .img { background: #0b0b10; display: grid; place-items: center; min-height: 260px; }
+    .destaque .img img { width: 100%; height: 100%; object-fit: cover; }
+    .destaque .txt { padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+    .destaque h3 { font-size: 1.35rem; letter-spacing: -.01em; }
+    .destaque p { color: var(--muted); }
+    .numeros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .numeros div { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .numeros b { display: block; font-size: 1.25rem; letter-spacing: -.02em; }
+    .numeros span { font-size: .78rem; color: var(--muted); }
+    .destaque ul { list-style: none; display: grid; gap: 6px; font-size: .94rem; }
+    .destaque li { padding-left: 18px; position: relative; }
+    .destaque li::before { content: ""; position: absolute; left: 2px; top: .65em; width: 6px; height: 6px; border-radius: 2px; background: var(--accent); }
+    @media (max-width: 860px) { .destaque { grid-template-columns: 1fr; } }
+
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-family: "JetBrains Mono", monospace; font-size: .74rem; padding: 3px 8px; border-radius: 6px; background: var(--line); color: var(--text); }
+
+    .status { font-size: .74rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+    .status.pronto { background: var(--ok-soft); color: var(--ok); }
+    .status.breve { background: var(--warn-soft); color: var(--warn); }
+    .status.andamento { background: var(--accent-soft); color: var(--accent); }
+
+    /* grade de projetos */
+    .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 18px; }
+    .card {
+      background: var(--bg-2); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card .cab { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .card h3 { font-size: 1.08rem; }
+    .card p { color: var(--muted); font-size: .93rem; flex: 1; }
+    .card .foco { font-size: .82rem; color: var(--text); border-top: 1px solid var(--line); padding-top: 10px; }
+    .card .foco b { color: var(--accent); font-weight: 600; }
+
+    /* o que faço */
+    .colunas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .bloco { background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+    .bloco h3 { font-size: 1rem; margin-bottom: 6px; }
+    .bloco p { color: var(--muted); font-size: .93rem; }
+    @media (max-width: 760px) { .colunas { grid-template-columns: 1fr; } }
+    .stack { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .stack span { border: 1px solid var(--line); background: var(--bg-2); padding: 6px 12px; border-radius: 999px; font-size: .88rem; }
+
+    /* contato */
+    .contato { display: flex; flex-wrap: wrap; gap: 10px; }
+    footer { padding: 32px 0 48px; color: var(--muted); font-size: .85rem; border-top: 1px solid var(--line); }
+  </style>
+</head>
+<body>
+  <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+  <header class="topo">
+    <div class="wrap">
+      <a class="marca" href="#">yuri<span>.</span>dados</a>
+      <nav aria-label="Seções">
+        <a href="#projetos">Projetos</a>
+        <a class="opc" href="#sobre">O que faço</a>
+        <a class="opc" href="#contato">Contato</a>
+        <button class="tema-btn" id="tema" type="button" aria-label="Alternar tema claro e escuro">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <div class="hero">
+      <div class="wrap">
+        <div>
+          <span class="selo"><i></i> Assistente de Migração de Dados · GestãoDS</span>
+          <h1>Eu pego dados bagunçados e entrego <em>organizados</em>, sem perder nada no caminho.</h1>
+          <p class="lead">Sou o Yuri, de Santa Maria/RS. Trabalho com migração de dados e ETL em Python, estudo Ciência da Computação na UFN e estou construindo meu caminho para a Engenharia de Dados.</p>
+          <div class="acoes">
+            <a class="btn prim" href="#projetos">Ver projetos</a>
+            <a class="btn" href="https://github.com/yuyukiin" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+              GitHub
+            </a>
+            <a class="btn" href="https://www.linkedin.com/in/yuyu-alexander/" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+        <div class="avatar"><img src="assets/avatar.png" alt="Ilustração do Yuri tomando chimarrão" width="408" height="612" /></div>
+      </div>
+    </div>
+
+    <section id="projetos">
+      <div class="wrap">
+        <div class="sec-cab">
+          <small>Projetos</small>
+          <h2>O que já está no ar</h2>
+          <p>Cada projeto aqui é público, com código aberto e documentação. Os que ainda estão em construção aparecem como “em breve”.</p>
+        </div>
+
+        <article class="destaque" aria-labelledby="ficha-titulo">
+          <a class="img" href="https://yuyukiin.github.io/ficha-editavel-justice-league-unlimited-rpg/" target="_blank" rel="noopener">
+            <img src="assets/ficha-jlu-capa.png" alt="A ficha do Justice League Unlimited RPG aberta no computador e no celular" width="1600" height="820" loading="lazy" />
+          </a>
+          <div class="txt">
+            <div class="tags"><span class="status pronto">No ar · v2.3.5</span></div>
+            <h3 id="ficha-titulo">Ficha RPG Liga da Justiça</h3>
+            <p>Uma ficha de personagem editável e automatizada para o <i>Justice League Unlimited RPG</i>. Li o livro básico inteiro, extraí as regras, custos e tabelas e transformei tudo em dados estruturados que um motor de cálculo valida em tempo real.</p>
+            <div class="numeros">
+              <div><b>92</b><span>poderes modelados</span></div>
+              <div><b>15 + 15</b><span>origens e arquétipos</span></div>
+              <div><b>77</b><span>traços, limitações e conhecimentos</span></div>
+            </div>
+            <ul>
+              <li>Regras do livro separadas em módulos de dados (<code>js/data/</code>) e um motor de validação que aponta a página de cada regra</li>
+              <li>Salvamento local, exportação e importação em JSON com migração de versões antigas</li>
+              <li>Testes automáticos dos cálculos e teste no navegador rodando no GitHub Actions</li>
+              <li>Mesa ao vivo entre jogador e mestre via WebRTC, sem servidor guardando dados</li>
+            </ul>
+            <div class="tags">
+              <span class="tag">JavaScript</span><span class="tag">JSON</span><span class="tag">node:test</span><span class="tag">Playwright</span><span class="tag">GitHub Actions</span><span class="tag">PWA</span>
+            </div>
+            <div class="acoes" style="margin-top:4px">
+              <a class="btn prim" href="https://yuyukiin.github.io/ficha-editavel-justice-league-unlimited-rpg/" target="_blank" rel="noopener">Abrir a ficha</a>
+              <a class="btn" href="https://github.com/yuyukiin/ficha-editavel-justice-league-unlimited-rpg" target="_blank" rel="noopener">Ver o código</a>
+            </div>
+          </div>
+        </article>
+
+        <div class="sec-cab" style="margin-top:48px;margin-bottom:0">
+          <h2>Em construção</h2>
+          <p>Projetos de dados que estou desenvolvendo agora. Todos seguem o mesmo padrão: testes, logs, saída estruturada e uso ético.</p>
+        </div>
+        <div class="grade" id="grade"></div>
+      </div>
+    </section>
+
+    <section id="sobre">
+      <div class="wrap">
+        <div class="sec-cab">
+          <small>O que faço</small>
+          <h2>Dados de sistemas legados para bancos novos</h2>
+          <p>No dia a dia eu migro dados de clientes entre sistemas de gestão na área da saúde. É trabalho de engenharia de dados na prática: extrair, limpar, transformar, carregar e provar que nada se perdeu.</p>
+        </div>
+        <div class="colunas">
+          <div class="bloco"><h3>ETL em Python</h3><p>Pipelines com Python e pandas para extrair, transformar e carregar dados entre sistemas.</p></div>
+          <div class="bloco"><h3>Conversão entre bancos</h3><p>Firebird, SQL Server, MySQL e PostgreSQL: mapeamento de esquemas, tipos e chaves.</p></div>
+          <div class="bloco"><h3>Automação e validação</h3><p>Scripts e ferramentas internas que automatizam a migração e conferem o resultado.</p></div>
+        </div>
+        <div class="stack" aria-label="Tecnologias">
+          <span>Python</span><span>pandas</span><span>PostgreSQL</span><span>SQL Server</span><span>MySQL</span><span>Firebird</span><span>MongoDB</span><span>AWS</span><span>Docker</span><span>DBeaver</span><span>Git</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="contato">
+      <div class="wrap">
+        <div class="sec-cab">
+          <small>Contato</small>
+          <h2>Vamos conversar</h2>
+          <p>Aberto a conversas sobre engenharia de dados, migração e oportunidades na área.</p>
+        </div>
+        <div class="contato">
+          <a class="btn prim" href="mailto:yuricostamachado7@gmail.com">yuricostamachado7@gmail.com</a>
+          <a class="btn" href="https://www.linkedin.com/in/yuyu-alexander/" target="_blank" rel="noopener">LinkedIn</a>
+          <a class="btn" href="https://github.com/yuyukiin" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Yuri Alexander · Santa Maria, RS</div>
+  </footer>
+
+  <script>
+    /* PROJETOS — edite aqui. status: "breve" | "andamento" | "pronto".
+       Quando um projeto ficar pronto, preencha link/codigo e mude o status. */
+    const PROJETOS = [
+      {
+        nome: "Garimpo",
+        status: "breve",
+        descricao: "Cola um link, vê todas as imagens da página e escolhe quais baixar e em que qualidade. Saída em .zip com manifest JSON/CSV.",
+        foco: "coleta assíncrona, deduplicação por hash, saída estruturada",
+        tags: ["Python", "httpx", "FastAPI", "pytest"],
+      },
+      {
+        nome: "Sentinela",
+        status: "breve",
+        descricao: "Varre um site (próprio ou com autorização) e aponta dados sensíveis expostos, como CPF, e-mail, telefone e chaves de API, com relatório por nível de risco.",
+        foco: "qualidade e governança de dados, LGPD",
+        tags: ["Python", "regex", "relatórios"],
+      },
+      {
+        nome: "Puxa",
+        status: "breve",
+        descricao: "Baixa vídeos de páginas com vídeo público, escolhendo a qualidade. Sem burlar DRM.",
+        foco: "ingestão de mídia, filas e progresso",
+        tags: ["Python", "yt-dlp"],
+      },
+      {
+        nome: "Schema Inspector",
+        status: "andamento",
+        descricao: "TCC: infere automaticamente o esquema de bancos legados sem documentação.",
+        foco: "modelagem e engenharia reversa de bancos",
+        tags: ["Python", "SQL"],
+      },
+    ];
+
+    const ROTULO = { breve: "Em breve", andamento: "Em andamento", pronto: "No ar" };
+    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+    document.getElementById("grade").innerHTML = PROJETOS.map((p) => `
+      <article class="card">
+        <div class="cab"><h3>${esc(p.nome)}</h3><span class="status ${p.status}">${ROTULO[p.status]}</span></div>
+        <p>${esc(p.descricao)}</p>
+        <div class="tags">${p.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+        <div class="foco"><b>Foco em dados:</b> ${esc(p.foco)}</div>
+        ${p.link ? `<a class="btn" href="${esc(p.link)}" target="_blank" rel="noopener">Abrir</a>` : ""}
+      </article>`).join("");
+
+    document.getElementById("tema").addEventListener("click", () => {
+      const novo = document.documentElement.dataset.tema === "escuro" ? "claro" : "escuro";
+      document.documentElement.dataset.tema = novo;
+      localStorage.setItem("tema", novo);
+    });
+  </script>
+</body>
+</html>
