@@ -9,7 +9,8 @@ void main(){gl_Position=vec4(position,0.,1.);}
 precision highp float;
 uniform vec2 size, tilt;
 uniform float time, world;
-uniform sampler2D grains;
+uniform sampler2D grains, atlas, clouds;
+uniform vec3 orbit; // inclinação, meridiano inicial e velocidade visual
 #define PI 3.14159265
 
 float noise(vec2 uv){
@@ -26,11 +27,8 @@ float fbm(vec2 p){
   return total;
 }
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
-vec3 palette(vec3 a,vec3 b,vec3 c){
-  return mix(mix(a,b,smoothstep(0.,1.,world)),c,smoothstep(1.,2.,world));
-}
-vec3 tone, ice, glow;
-vec3 light=normalize(vec3(-.65,.77,.04));
+vec3 tone=vec3(.32), ice=vec3(.96), glow=vec3(1.);
+vec3 light;
 
 float stars(vec2 p,float scale,float density){
   vec2 id=floor(p*scale);
@@ -45,46 +43,52 @@ vec3 sky(vec2 p){
   float gas=fbm(v*vec2(1.45,2.8)+mist*2.);
   float band=exp(-abs(v.y-18.05+(mist-.5)*1.6)*1.7);
   float dust=pow(gas,3.)*band;
-  vec3 col=vec3(.021,.022,.049)+tone*(.035+mist*.062+band*.07+dust*2.0);
-  col+=mix(glow,ice,gas)*(.4*stars(p,110.,.18)+.9*stars(p,43.,.15)+1.65*stars(p,16.,.11));
+  vec3 col=vec3(.003)+tone*(.006+mist*.018+band*.045+dust*1.72);
+  col+=ice*(.54*stars(p,110.,.22)+1.2*stars(p,43.,.18)+1.8*stars(p,16.,.12));
   return col;
 }
-// Turbulência das nuvens em coordenadas da esfera.
+// Projeção equiretangular com nuvens independentes para a Terra.
 vec3 surface(vec3 n,float radius){
-  float ndl=dot(light,n);
-  float rim=pow(1.-n.z,3.);
-  vec2 uv=vec2(atan(n.x,n.z)+time*.027+tilt.x*.35,asin(n.y)*2.7);
-  uv+=vec2(14.,2.)+world*6.;
-  float vortex=fbm(uv*vec2(1.4,2.3));
-  float veins=fbm(uv*vec2(3.,4.6)+vortex*3.1);
-  float coord=uv.y+.28*vortex+.095*veins;
-  float bands=fbm(vec2(uv.x*.34,coord*9.));
-  float thread=fbm(vec2(uv.x*3.,coord*93.));
-  float cloud=mix(bands,veins,.35)+.31*(thread-.5);
-  vec3 paint=mix(tone*.37,ice,smoothstep(.21,.83,cloud));
-  paint=mix(paint,glow,.62*smoothstep(.54,.81,cloud));
-  float day=smoothstep(-.32,.96,ndl);
-  vec3 col=mix(vec3(.019,.015,.054)+tone*.034,paint*1.18,day);
-  col+=tone*(.32*pow(1.-n.z,1.85)+.11*cloud);
-  col+=mix(ice,glow,.45)*(rim*.46+pow(1.-n.z,1.45)*.85)*smoothstep(-.24,.95,ndl);
-  col+=glow*.19*pow(max(0.,ndl),5.);
-  col+=ice*.52*exp(-abs(radius-1.)*154.);
-  if(world>.001){
-    vec2 xy=uv*vec2(2.1,.82);
-    float terrain=fbm(xy+vortex*3.+veins*.58);
-    float coast=smoothstep(.49,.55,terrain);
-    float shoal=smoothstep(.28,.55,terrain);
-    vec3 ocean=mix(vec3(.008,.11,.24),vec3(.16,.78,.81),shoal);
-    vec3 land=mix(vec3(.085,.24,.2),ice,terrain*.55);
-    vec3 water=mix(ocean,land,coast)+.68*smoothstep(.53,.75,veins);
-    vec3 rock=vec3(.32,.125,.068)*(.5+veins)+.36*thread*terrain;
-    float faults=abs(terrain-.52);
-    vec3 magma=glow*exp(-faults*115.)*1.46+tone*exp(-faults*27.);
-    float heat=smoothstep(1.,2.,world);
-    vec3 ground=mix(water,rock,heat)*day+heat*magma*pow(veins,2.)*1.45;
-    col=mix(col,ground+tone*(.065+rim*.82)+ice*rim*day,smoothstep(0.,1.,world));
+  float longitude=atan(n.x,n.z)/(2.*PI)+orbit.y+time*orbit.z+tilt.x*.065;
+  vec2 uv=vec2(fract(longitude),.5-asin(clamp(n.y,-1.,1.))/PI);
+  float albedo=texture2D(atlas,uv).r;
+  float diffuse=dot(n,light);
+  float rim=1.-n.z;
+  float haze=.38;
+  float paint=.32+albedo*.73;
+  if(world==0.){
+    paint=.12+.88*albedo;
+    haze=.035;
+  }else if(world==1.){
+    paint=.4+.6*albedo;
+    haze=.8;
+  }else if(world==2.){
+    vec2 wind=vec2(fract(longitude-time*.0015),uv.y);
+    float cloud=texture2D(clouds,wind).r;
+    float ocean=.115+.32*pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),27.);
+    paint=mix(ocean,.46+.6*albedo,smoothstep(.025,.115,albedo));
+    paint=mix(paint,1.12,cloud*.84);
+    haze=.8;
+  }else if(world==3.){
+    paint=.14+1.1*pow(albedo,.66);
+    haze=.14;
+  }else if(world==4.){
+    paint=.25+.83*albedo;
+  }else if(world==5.){
+    float band=noise(vec2(uv.y*340.,9.));
+    paint=.28+.68*albedo+.095*band;
+  }else if(world==6.){
+    paint=.46+.51*albedo;
+    haze=.55;
+  }else{
+    paint=.1+.72*albedo;
+    haze=.72;
   }
-  return col;
+  float day=pow(max(.0,diffuse),.72);
+  float value=.008+.048*paint+paint*day;
+  value+=haze*pow(rim,2.)*(.27+1.42*day);
+  value+=(.09+.29*haze)*exp(-abs(radius-1.)*174.);
+  return vec3(value);
 }
 float stripe(float d,float start,float end,float softness){
   return smoothstep(start-softness,start,d)*(1.-smoothstep(end,end+softness,d));
@@ -93,6 +97,10 @@ vec3 rings(vec2 p,vec3 color,float opening){
   vec2 plane=vec2(p.x,p.y/opening);
   float r=length(plane);
   if(r>2.36||r<1.16)return color;
+  if(world==6.){
+    float arc=stripe(r,1.71,1.713,.009)+stripe(r,1.82,1.824,.008)+stripe(r,2.02,2.028,.012);
+    return color+vec3(arc*.33);
+  }
   float grain=noise(vec2(r*145.,12.));
   float lines=noise(vec2(r*480.,7.));
   float body=stripe(r,1.28,1.64,.035)*(.53+grain*.4)
@@ -115,34 +123,38 @@ vec3 moon(vec2 p,vec3 color,float rad){
   vec3 normal=vec3(p/rad,sqrt(1.-d*d));
   float k=max(0.,dot(normal,normalize(vec3(-.68,.74,.12))));
   float rough=fbm(normal.xy*4.3+normal.z);
-  return mix(vec3(.03,.024,.064),ice*(.44+rough*.73),k)+tone*.28*pow(d,14.);
+  return mix(vec3(.018),ice*(.44+rough*.73),k)+tone*.28*pow(d,14.);
 }
 void main(){
   float scale=min(size.x*.205,size.y*.318);
   vec2 p=(gl_FragCoord.xy-size*.5)/scale;
   vec2 pos=p-tilt*.06;
-  float angle=.37+.028*sin(time*.21)+tilt.x*.045+world*.45;
+  float angle=orbit.x+tilt.x*.045;
   float opening=.245+.022*cos(time*.28)+tilt.y*.055;
-  tone=palette(vec3(.35,.22,.78),vec3(.08,.45,.63),vec3(.8,.25,.16));
-  ice=palette(vec3(.81,.78,1.),vec3(.42,1.,.94),vec3(1.,.65,.37));
-  glow=palette(vec3(1.,.58,.39),vec3(.84,.95,1.),vec3(1.,.9,.74));
   vec3 col=sky(p+tilt*.018);
   vec2 q=rotate(-angle)*pos;
+  light=normalize(vec3(rotate(-angle)*vec2(-.88,.48),.27));
   float r=length(q);
   float sun=max(0.,dot(normalize(q),light.xy));
-  float flare=length(q-light.xy);
+  float flare=length(q-normalize(light.xy));
   if(r<1.) {
-    col=surface(vec3(q,sqrt(1.-r*r)),r);
+    vec3 normal=vec3(q,sqrt(1.-r*r));
+    if(world==5. || world==6.) normal.yz=rotate(asin(opening))*normal.yz;
+    col=surface(normal,r);
   } else {
     float h=r-1.;
-    col+=tone*(.21+.5*sun)*exp(-h*3.3)+ice*(.18+sun*.74)*exp(-h*27.);
-    col+=glow*pow(sun,18.)*.64*exp(-h*9.);
+    float atm=world==0.?.1:1.;
+    col+=atm*(tone*(.18+.5*sun)*exp(-h*4.)+ice*(.13+sun*.6)*exp(-h*32.));
+    col+=pow(sun,18.)*.32*exp(-h*10.);
   }
-  if(q.y<0.||r>1.)col=mix(col,rings(q,col,opening),1.-.96*smoothstep(.1,.99,world)+.22*smoothstep(1.,2.,world));
-  col+=glow*(.38*exp(-flare*4.)+.76*exp(-flare*16.));
-  col=moon(p-vec2(1.06,1.01)-tilt*.12+vec2(.06*sin(time*.18),.04*cos(time*.18)),col,.108);
-  col=moon(p-vec2(-1.12,.84)-tilt*.09,col,.042);
-  col=moon(p-vec2(.82,-.92)-tilt*.17-vec2(.08*cos(time*.26),.034*sin(time*.26)),col,.165);
+  if((world==5.||world==6.)&&(q.y<0.||r>1.))col=rings(q,col,opening);
+  col+=glow*(.21*exp(-flare*4.)+.68*exp(-flare*20.));
+  if(world>=2.){
+    float radius=world==2.?.158:(world==3.?.035:.092);
+    col=moon(p-vec2(1.06,.98)-tilt*.12+vec2(.06*sin(time*.18),.04*cos(time*.18)),col,radius);
+  }
+  if(world>=3.)col=moon(p-vec2(-1.12,.84)-tilt*.09,col,.042);
+  if(world==4.||world==5.)col=moon(p-vec2(.82,-.92)-tilt*.17-vec2(.08*cos(time*.26),.034*sin(time*.26)),col,.124);
   float grain=texture2D(grains,gl_FragCoord.xy/256.).g-.5;
   // Comprime os realces para manter a cor no lado iluminado.
   col=min(col,vec3(.79))+.21*(1.-exp(-max(col-.79,0.)*4.7));
@@ -150,7 +162,21 @@ void main(){
 }
 `;
 
+  // Ordem solar. Os valores de rotação são artísticos e não representam períodos reais.
+  const planets = [
+    { name: 'Mercúrio', map: 'mercury', orbit: [0.03, 0.72, -0.005] },
+    { name: 'Vênus', map: 'venus_atmosphere', orbit: [-0.05, 0.56, 0.003] },
+    { name: 'Terra', map: 'earth_daymap', orbit: [0.4, 0.412, -0.006] },
+    { name: 'Marte', map: 'mars', orbit: [0.44, 0.32, -0.006] },
+    { name: 'Júpiter', map: 'jupiter', orbit: [0.055, 0.413, -0.009] },
+    { name: 'Saturno', map: 'saturn', orbit: [0.37, 0.5, -0.007] },
+    { name: 'Urano', map: 'uranus', orbit: [1.71, 0.5, -0.005] },
+    { name: 'Netuno', map: 'neptune', orbit: [0.49, 0.58, -0.007] },
+  ];
+  let world = 5;
   function renderer() {
+    if (location.protocol === 'file:') return;
+
     const gl = canvas.getContext('webgl', {
       alpha: false,
       depth: false,
@@ -190,16 +216,54 @@ void main(){
     const size = u('size'),
       time = u('time'),
       tilt = u('tilt'),
-      world = u('world');
-    return (t, x, y, w) => {
+      worldUniform = u('world');
+    const orbit = u('orbit');
+    function texture(unit, name) {
+      const tex = gl.createTexture();
+      gl.uniform1i(u(name), unit);
+      gl.activeTexture(gl.TEXTURE0 + unit);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      for (const key of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T])
+        gl.texParameteri(gl.TEXTURE_2D, key, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+      return (image) => {
+        gl.activeTexture(gl.TEXTURE0 + unit);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      };
+    }
+    const uploadMap = texture(1, 'atlas'),
+      uploadClouds = texture(2, 'clouds');
+    let loaded = -1;
+    const render = (t, x, y, w) => {
+      if (loaded !== w) return;
+      gl.uniform3fv(orbit, planets[w].orbit);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.uniform2f(size, canvas.width, canvas.height);
       gl.uniform2f(tilt, x, y);
       gl.uniform1f(time, t);
-      gl.uniform1f(world, w);
+      gl.uniform1f(worldUniform, w);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       canvas.classList.add('ready');
     };
+    render.load = async (index) => {
+      async function image(map) {
+        const img = new Image();
+        img.src = 'assets/mapas/' + map + '.webp';
+        await img.decode();
+        return img;
+      }
+      const [map, cloudMap] = await Promise.all([
+        image(planets[index].map),
+        index === 2 ? image('earth_clouds') : null,
+      ]);
+      if (world !== index || draw !== render) return;
+      uploadMap(map);
+      if (cloudMap) uploadClouds(cloudMap);
+      loaded = index;
+      render(t, x, y, index);
+    };
+    return render;
   }
 
   let draw;
@@ -215,9 +279,7 @@ void main(){
     x = 0,
     y = 0,
     mx = 0,
-    my = 0,
-    w = 0,
-    target = 0;
+    my = 0;
   let playing = !motion.matches,
     visible = true,
     frame,
@@ -241,10 +303,9 @@ void main(){
           resize();
         }
       }
-      w = playing ? w + (target - w) * 0.1 : target;
-      draw(t, x, y, w);
+      draw(t, x, y, world);
     }
-    if (playing || Math.abs(w - target) > 0.002) start();
+    if (playing) start();
   }
   function start() {
     if (!frame && draw) frame = requestAnimationFrame(tick);
@@ -255,7 +316,7 @@ void main(){
       quality;
     canvas.width = Math.round(canvas.clientWidth * ratio);
     canvas.height = Math.round(canvas.clientHeight * ratio);
-    draw?.(t, x, y, w);
+    draw?.(t, x, y, world);
   }
   function setPlay(value) {
     playing = value;
@@ -290,22 +351,36 @@ void main(){
   });
   canvas.addEventListener('webglcontextrestored', () => {
     draw = renderer();
-    pause.hidden = !draw;
     resize();
-    start();
+    change(0);
   });
-  const names = ['Vésper', 'Nereida', 'Ígnea'];
   function change(dir) {
-    target = (target + dir + 3) % 3;
-    document.querySelector('#name').textContent = names[target];
-    document.querySelector('#number').textContent = '0' + (target + 1);
-    hero.dataset.world = target;
-    if (!playing) {
-      w = target;
-      draw?.(t, x, y, w);
+    world = (world + dir + planets.length) % planets.length;
+    const planet = planets[world];
+    document.querySelector('#name').textContent = planet.name;
+    document.querySelector('#number').textContent = String(world + 1).padStart(2, '0');
+    hero.dataset.world = world;
+    hero.style.setProperty('--still', 'url(assets/' + planet.map + '.webp)');
+    canvas.classList.remove('ready');
+    pause.hidden = !draw;
+    if (draw) {
+      const index = world;
+      draw.load(index).catch((error) => {
+        if (index === world) {
+          pause.hidden = true;
+          console.warn('Usando a imagem estática', error);
+        }
+      });
     }
     start();
   }
+  change(0);
+  document.querySelector('.worlds').addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      change(event.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
   document.querySelector('#prev').onclick = () => change(-1);
   document.querySelector('#next').onclick = () => change(1);
 })();

@@ -3,14 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#070710" />
+    <meta name="theme-color" content="#050505" />
     <title>Yuri Alexander — Migração de dados e ETL</title>
     <meta
       name="description"
       content="Portfólio de Yuri Alexander. Migração de dados na GestãoDS, ETL em Python e SQL e pesquisa sobre bancos legados na UFN."
     />
     <meta property="og:title" content="Yuri Alexander — Migração de dados e ETL" />
-    <meta property="og:image" content="https://yuyukiin.github.io/assets/vesper.webp" />
+    <meta property="og:image" content="https://yuyukiin.github.io/assets/saturn.webp" />
     <meta property="og:url" content="https://yuyukiin.github.io/" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="assets/sinal.svg" />
@@ -39,7 +39,7 @@
     </svg>
     <a class="skip" href="#projetos">Pular para projetos</a>
     <main>
-      <section class="hero" id="inicio" aria-label="Início">
+      <section class="hero" data-world="5" id="inicio" aria-label="Início">
         <div class="space" aria-hidden="true">
           <div class="scene"><canvas id="orbita"></canvas></div>
           <div class="sky"></div>
@@ -88,9 +88,9 @@
               </svg>
             </button>
           </div>
-          <div class="worlds" role="group" aria-label="Escolher planeta">
+          <div class="worlds" role="group" aria-label="Planetas do Sistema Solar">
             <div aria-live="polite" aria-atomic="true" class="legend">
-              <span id="number">01</span><span class="dash"></span><span id="name">Vésper</span>
+              <span id="number">06</span><span class="dash"></span><span id="name">Saturno</span>
             </div>
             <button id="prev" class="round" aria-label="Planeta anterior">
               <svg class="left"><use href="#arrow" /></svg>
@@ -204,8 +204,15 @@
       </section>
     </main>
     <footer class="wrap">
-      <span>Yuri Alexander · Santa Maria, RS</span
-      ><a href="#inicio" aria-label="Voltar ao início" class="round"
+      <div>
+        Yuri Alexander · Santa Maria, RS
+        <p class="credits">
+          Texturas adaptadas em preto e branco de
+          <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> ·
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>
+        </p>
+      </div>
+      <a href="#inicio" aria-label="Voltar ao início" class="round"
         ><svg class="up"><use href="#arrow" /></svg
       ></a>
     </footer>
