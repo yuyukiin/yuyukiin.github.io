@@ -1,0 +1,103 @@
+const menu = document.querySelector('#menu');
+const header = document.querySelector('header');
+function toggleNav(open) {
+  menu.setAttribute('aria-expanded', String(open));
+}
+menu.onclick = () => toggleNav(menu.getAttribute('aria-expanded') !== 'true');
+document.addEventListener('click', (event) => {
+  if (!menu.contains(event.target)) toggleNav(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    toggleNav(false);
+    menu.focus();
+  }
+});
+header.addEventListener('focusout', (event) => {
+  if (!header.contains(event.relatedTarget)) toggleNav(false);
+});
+
+const infer = document.querySelector('#infer');
+const evidence = document.querySelector('#evidence');
+const column = document.querySelector('#column');
+const schema = document.querySelector('#schema');
+// Regra didática isolada. Não acessa um banco nem executa o motor do TCC.
+function compareFields() {
+  const field = schema.querySelector('.key').firstChild.textContent.trim();
+  const table = schema.querySelector(':scope > div:last-child strong').textContent;
+  const idType = schema.querySelector(':scope > div:last-child b').textContent;
+  const compatible = field === table.replace(/s$/, '') + '_id' && column.value === idType;
+  schema.classList.toggle('conflict', !compatible);
+  evidence.textContent = compatible
+    ? 'Relação provável. O nome cliente_id aponta para clientes, os tipos coincidem e clientes.id é chave primária. Ainda é preciso confirmar a relação.'
+    : 'Tipos incompatíveis. Apesar do nome, uma data não corresponde ao identificador inteiro de clientes. A simulação descarta essa relação.';
+}
+column.onchange = () => {
+  document.querySelector('#type').textContent = column.value;
+  if (!evidence.hidden) compareFields();
+};
+infer.onclick = () => {
+  evidence.hidden = !evidence.hidden;
+  infer.setAttribute('aria-expanded', String(!evidence.hidden));
+  infer.firstChild.textContent = evidence.hidden ? 'Inferir relação ' : 'Ocultar análise ';
+  if (!evidence.hidden) compareFields();
+};
+
+// O áudio é sintetizado localmente, apenas depois do primeiro clique.
+const sound = document.querySelector('#sound');
+const AudioEngine = window.AudioContext || window.webkitAudioContext;
+const chords = [
+  [110, 164.81, 220.3, 261.63, 329.63, 493.88],
+  [98, 146.83, 196.4, 246.94, 293.66, 440],
+  [82.41, 123.47, 165.12, 196, 246.94, 369.99],
+];
+let audio, volume, voices, suspendTimer;
+let enabled = false;
+function createAudio() {
+  audio = new AudioEngine();
+  volume = audio.createGain();
+  volume.gain.value = 0;
+  volume.connect(audio.destination);
+  voices = chords[0].map((freq, i) => {
+    const oscillator = audio.createOscillator();
+    const gain = audio.createGain();
+    const lfo = audio.createOscillator();
+    const depth = audio.createGain();
+    oscillator.frequency.value = freq;
+    gain.gain.value = 0.08 / (1 + i * 0.56);
+    lfo.frequency.value = 0.041 + i * 0.017;
+    depth.gain.value = gain.gain.value * 0.74;
+    lfo.connect(depth).connect(gain.gain);
+    oscillator.connect(gain).connect(volume);
+    oscillator.start();
+    lfo.start();
+    return oscillator;
+  });
+}
+function tune() {
+  if (!audio) return;
+  const chord = chords[document.querySelector('.hero').dataset.world || 0];
+  voices.forEach((voice, i) => voice.frequency.setTargetAtTime(chord[i], audio.currentTime, 0.28));
+}
+function updateSound() {
+  if (!audio) return;
+  clearTimeout(suspendTimer);
+  const active = enabled && !document.hidden;
+  if (active) audio.resume();
+  volume.gain.setTargetAtTime(active ? 0.7 : 0, audio.currentTime, active ? 0.45 : 0.08);
+  if (!active) suspendTimer = setTimeout(() => audio.suspend(), 560);
+}
+sound.hidden = !AudioEngine;
+sound.onclick = () => {
+  if (!audio) createAudio();
+  enabled = !enabled;
+  tune();
+  updateSound();
+  sound.setAttribute('aria-pressed', String(enabled));
+  document.querySelector('#sound-label').textContent = enabled ? 'Som ligado' : 'Som desligado';
+};
+document.addEventListener('visibilitychange', updateSound);
+new MutationObserver(tune).observe(document.querySelector('.hero'), {
+  attributes: true,
+  attributeFilter: ['data-world'],
+});

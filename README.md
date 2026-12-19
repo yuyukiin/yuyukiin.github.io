@@ -1,17 +1,13 @@
-# Portfólio · Yuri Alexander
+# Yuri Alexander
 
-Site pessoal publicado no GitHub Pages: **https://yuyukiin.github.io**
+[Portfólio](https://yuyukiin.github.io/) sobre migração de dados e ETL.
 
-Página única, sem build e sem dependências: HTML, CSS e JavaScript puro, com tema claro e escuro.
+O site é estático e abre direto pelo `index.html`. Para servir localmente, execute `python -m http.server 8080` na raiz e acesse `http://localhost:8080`.
 
-## Como atualizar os projetos
+- `index.html` contém o conteúdo e a estrutura da demonstração.
+- `estilo.css` define tipografia, layout, adaptação para celular e imagens de reserva.
+- `orbita.js` desenha os três planetas com WebGL e GLSL. A cena pode ser pausada e respeita a preferência por movimento reduzido.
+- `interface.js` controla o menu, a síntese de áudio opcional e uma simulação didática com um esquema fictício. Ela compara o nome e o tipo de duas colunas, sem acessar o motor do Schema Inspector.
+- `assets/` inclui as imagens geradas pelo shader e as fontes Space Grotesk, DM Sans e DM Mono com suas licenças OFL.
 
-Tudo que muda com frequência fica nas listas do começo do script no `index.html`: `ESPECIALIDADES`, `ARSENAL`, `JORNADA` e `PROJETOS`. Para publicar um projeto, mude o `status` para `"pronto"` e preencha `link` e `codigo`.
-
-## Rodar localmente
-
-Abra o `index.html` no navegador, ou sirva a pasta:
-
-```powershell
-python -m http.server 8080
-```
+Sem etapa de build ou dependências externas em tempo de execução.
