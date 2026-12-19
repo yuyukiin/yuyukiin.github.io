@@ -63,22 +63,23 @@ vec3 surface(vec3 n,float radius){
     paint=(paint-.46)*1.34+.51;
     haze=.06;
   }else if(world==1.){
-    paint=(paint-.68)*1.35+.63;
+    // Preserva a estrutura das nuvens sob a luz rosada.
+    paint=(luminance-.68)*1.45*vec3(1.,1.18,.98)+vec3(.91,.50,.63);
     haze=.8;
   }else if(world==2.){
     vec2 wind=vec2(fract(longitude-time*.0015),uv.y);
     float cloud=texture2D(clouds,wind).r;
     float ocean=smoothstep(.02,.18,mapColor.b-mapColor.r);
     float specular=pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),27.);
-    paint*=mix(vec3(1.19,1.31,1.14),vec3(.76,1.24,1.48),ocean);
+    paint*=mix(vec3(1.05,1.54,1.12),vec3(.54,1.31,1.31),ocean);
     paint+=ocean*specular*.46;
     paint=mix(paint,vec3(1.18),cloud*.92);
     haze=.82;
   }else if(world==3.){
-    paint=paint*1.12+vec3(.04,.04,.035);
+    paint=paint*vec3(1.22,.71,.88)+vec3(.05,.02,.03);
     haze=.19;
   }else if(world==4.){
-    paint=(paint-.54)*1.46+.56;
+    paint=(paint-.54)*1.46+vec3(.66,.535,.43);
   }else if(world==5.){
     float band=noise(vec2(uv.y*340.,9.));
     paint=(paint-.71)*1.58+.61+.10*band;
@@ -86,7 +87,7 @@ vec3 surface(vec3 n,float radius){
     paint=(paint-.72)*1.45+.67;
     haze=.55;
   }else{
-    paint=paint*1.26+vec3(.07,.045,.025);
+    paint=paint*vec3(1.31,.98,1.35)+vec3(.14,.034,.04);
     haze=.72;
   }
   float day=pow(max(0.,diffuse),.72);
@@ -172,14 +173,14 @@ void main(){
 
   // Ordem solar. Os valores de rotação são artísticos e não representam períodos reais.
   const planets = [
-    { name: 'Mercúrio', map: 'mercury', accent: '#c1d1e9', orbit: [0.03, 0.72, -0.005] },
-    { name: 'Vênus', map: 'venus_atmosphere', accent: '#ffb647', orbit: [-0.05, 0.56, 0.003] },
-    { name: 'Terra', map: 'earth_daymap', accent: '#66baff', orbit: [0.4, 0.412, -0.006] },
-    { name: 'Marte', map: 'mars', accent: '#ff7955', orbit: [0.44, 0.32, -0.006] },
-    { name: 'Júpiter', map: 'jupiter', accent: '#ffac80', orbit: [0.055, 0.413, -0.009] },
-    { name: 'Saturno', map: 'saturn', accent: '#ffda99', orbit: [0.37, 0.5, -0.007] },
-    { name: 'Urano', map: 'uranus', accent: '#62e8e7', orbit: [1.71, 0.5, -0.005] },
-    { name: 'Netuno', map: 'neptune', accent: '#819fff', orbit: [0.49, 0.58, -0.007] },
+    { name: 'Mercúrio', map: 'mercury', accent: '#d7d9dd', orbit: [0.03, 0.72, -0.005] },
+    { name: 'Vênus', map: 'venus_atmosphere', accent: '#ff91cf', orbit: [-0.05, 0.56, 0.003] },
+    { name: 'Terra', map: 'earth_daymap', accent: '#62e89b', orbit: [0.4, 0.412, -0.006] },
+    { name: 'Marte', map: 'mars', accent: '#ff6263', orbit: [0.44, 0.32, -0.006] },
+    { name: 'Júpiter', map: 'jupiter', accent: '#ff9b46', orbit: [0.055, 0.413, -0.009] },
+    { name: 'Saturno', map: 'saturn', accent: '#ffe16b', orbit: [0.37, 0.5, -0.007] },
+    { name: 'Urano', map: 'uranus', accent: '#50e4f9', orbit: [1.71, 0.5, -0.005] },
+    { name: 'Netuno', map: 'neptune', accent: '#9790ff', orbit: [0.49, 0.58, -0.007] },
   ];
   let world = 5;
   function renderer() {
