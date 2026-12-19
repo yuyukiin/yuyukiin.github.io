@@ -10,6 +10,7 @@ precision highp float;
 uniform vec2 size, tilt;
 uniform float time, world;
 uniform sampler2D grains, atlas, clouds;
+uniform vec3 accent;
 uniform vec3 orbit; // inclinação, meridiano inicial e velocidade visual
 #define PI 3.14159265
 
@@ -27,7 +28,7 @@ float fbm(vec2 p){
   return total;
 }
 mat2 rotate(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
-vec3 tone=vec3(.32), ice=vec3(.96), glow=vec3(1.);
+vec3 tone, ice, glow;
 vec3 light;
 
 float stars(vec2 p,float scale,float density){
@@ -43,52 +44,56 @@ vec3 sky(vec2 p){
   float gas=fbm(v*vec2(1.45,2.8)+mist*2.);
   float band=exp(-abs(v.y-18.05+(mist-.5)*1.6)*1.7);
   float dust=pow(gas,3.)*band;
-  vec3 col=vec3(.003)+tone*(.006+mist*.018+band*.045+dust*1.72);
-  col+=ice*(.54*stars(p,110.,.22)+1.2*stars(p,43.,.18)+1.8*stars(p,16.,.12));
+  vec3 col=vec3(.003)+tone*(.006+mist*.018+band*.045+dust*2.12);
+  col+=glow*(.54*stars(p,110.,.22)+1.2*stars(p,43.,.18)+1.8*stars(p,16.,.12));
   return col;
 }
 // Projeção equiretangular com nuvens independentes para a Terra.
 vec3 surface(vec3 n,float radius){
   float longitude=atan(n.x,n.z)/(2.*PI)+orbit.y+time*orbit.z+tilt.x*.065;
   vec2 uv=vec2(fract(longitude),.5-asin(clamp(n.y,-1.,1.))/PI);
-  float albedo=texture2D(atlas,uv).r;
+  vec3 mapColor=texture2D(atlas,uv).rgb;
+  float luminance=dot(mapColor,vec3(.2126,.7152,.0722));
+  vec3 paint=mix(vec3(luminance),mapColor,1.19);
   float diffuse=dot(n,light);
   float rim=1.-n.z;
   float haze=.38;
-  float paint=.32+albedo*.73;
   if(world==0.){
-    paint=.12+.88*albedo;
-    haze=.035;
+    // Rocha com reflexos prateados.
+    paint=(paint-.46)*1.34+.51;
+    haze=.06;
   }else if(world==1.){
-    paint=.4+.6*albedo;
+    paint=(paint-.68)*1.35+.63;
     haze=.8;
   }else if(world==2.){
     vec2 wind=vec2(fract(longitude-time*.0015),uv.y);
     float cloud=texture2D(clouds,wind).r;
-    float ocean=.115+.32*pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),27.);
-    paint=mix(ocean,.46+.6*albedo,smoothstep(.025,.115,albedo));
-    paint=mix(paint,1.12,cloud*.84);
-    haze=.8;
+    float ocean=smoothstep(.02,.18,mapColor.b-mapColor.r);
+    float specular=pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),27.);
+    paint*=mix(vec3(1.19,1.31,1.14),vec3(.76,1.24,1.48),ocean);
+    paint+=ocean*specular*.46;
+    paint=mix(paint,vec3(1.18),cloud*.92);
+    haze=.82;
   }else if(world==3.){
-    paint=.14+1.1*pow(albedo,.66);
-    haze=.14;
+    paint=paint*1.12+vec3(.04,.04,.035);
+    haze=.19;
   }else if(world==4.){
-    paint=.25+.83*albedo;
+    paint=(paint-.54)*1.46+.56;
   }else if(world==5.){
     float band=noise(vec2(uv.y*340.,9.));
-    paint=.28+.68*albedo+.095*band;
+    paint=(paint-.71)*1.58+.61+.10*band;
   }else if(world==6.){
-    paint=.46+.51*albedo;
+    paint=(paint-.72)*1.45+.67;
     haze=.55;
   }else{
-    paint=.1+.72*albedo;
+    paint=paint*1.26+vec3(.07,.045,.025);
     haze=.72;
   }
-  float day=pow(max(.0,diffuse),.72);
-  float value=.008+.048*paint+paint*day;
-  value+=haze*pow(rim,2.)*(.27+1.42*day);
-  value+=(.09+.29*haze)*exp(-abs(radius-1.)*174.);
-  return vec3(value);
+  float day=pow(max(0.,diffuse),.72);
+  vec3 color=.006+max(paint,vec3(.025))*(.062+day);
+  color+=accent*haze*pow(rim,2.)*(.29+1.24*day);
+  color+=ice*(.09+.29*haze)*exp(-abs(radius-1.)*174.);
+  return color;
 }
 float stripe(float d,float start,float end,float softness){
   return smoothstep(start-softness,start,d)*(1.-smoothstep(end,end+softness,d));
@@ -99,7 +104,7 @@ vec3 rings(vec2 p,vec3 color,float opening){
   if(r>2.36||r<1.16)return color;
   if(world==6.){
     float arc=stripe(r,1.71,1.713,.009)+stripe(r,1.82,1.824,.008)+stripe(r,2.02,2.028,.012);
-    return color+vec3(arc*.33);
+    return color+ice*arc*.38;
   }
   float grain=noise(vec2(r*145.,12.));
   float lines=noise(vec2(r*480.,7.));
@@ -123,9 +128,12 @@ vec3 moon(vec2 p,vec3 color,float rad){
   vec3 normal=vec3(p/rad,sqrt(1.-d*d));
   float k=max(0.,dot(normal,normalize(vec3(-.68,.74,.12))));
   float rough=fbm(normal.xy*4.3+normal.z);
-  return mix(vec3(.018),ice*(.44+rough*.73),k)+tone*.28*pow(d,14.);
+  return mix(vec3(.018),glow*(.44+rough*.73),k)+tone*.28*pow(d,14.);
 }
 void main(){
+  tone=.54*accent*accent;
+  ice=mix(accent,vec3(1.),.34);
+  glow=mix(accent,vec3(1.),.58);
   float scale=min(size.x*.205,size.y*.318);
   vec2 p=(gl_FragCoord.xy-size*.5)/scale;
   vec2 pos=p-tilt*.06;
@@ -145,7 +153,7 @@ void main(){
     float h=r-1.;
     float atm=world==0.?.1:1.;
     col+=atm*(tone*(.18+.5*sun)*exp(-h*4.)+ice*(.13+sun*.6)*exp(-h*32.));
-    col+=pow(sun,18.)*.32*exp(-h*10.);
+    col+=ice*pow(sun,18.)*.32*exp(-h*10.);
   }
   if((world==5.||world==6.)&&(q.y<0.||r>1.))col=rings(q,col,opening);
   col+=glow*(.21*exp(-flare*4.)+.68*exp(-flare*20.));
@@ -164,14 +172,14 @@ void main(){
 
   // Ordem solar. Os valores de rotação são artísticos e não representam períodos reais.
   const planets = [
-    { name: 'Mercúrio', map: 'mercury', orbit: [0.03, 0.72, -0.005] },
-    { name: 'Vênus', map: 'venus_atmosphere', orbit: [-0.05, 0.56, 0.003] },
-    { name: 'Terra', map: 'earth_daymap', orbit: [0.4, 0.412, -0.006] },
-    { name: 'Marte', map: 'mars', orbit: [0.44, 0.32, -0.006] },
-    { name: 'Júpiter', map: 'jupiter', orbit: [0.055, 0.413, -0.009] },
-    { name: 'Saturno', map: 'saturn', orbit: [0.37, 0.5, -0.007] },
-    { name: 'Urano', map: 'uranus', orbit: [1.71, 0.5, -0.005] },
-    { name: 'Netuno', map: 'neptune', orbit: [0.49, 0.58, -0.007] },
+    { name: 'Mercúrio', map: 'mercury', accent: '#c1d1e9', orbit: [0.03, 0.72, -0.005] },
+    { name: 'Vênus', map: 'venus_atmosphere', accent: '#ffb647', orbit: [-0.05, 0.56, 0.003] },
+    { name: 'Terra', map: 'earth_daymap', accent: '#66baff', orbit: [0.4, 0.412, -0.006] },
+    { name: 'Marte', map: 'mars', accent: '#ff7955', orbit: [0.44, 0.32, -0.006] },
+    { name: 'Júpiter', map: 'jupiter', accent: '#ffac80', orbit: [0.055, 0.413, -0.009] },
+    { name: 'Saturno', map: 'saturn', accent: '#ffda99', orbit: [0.37, 0.5, -0.007] },
+    { name: 'Urano', map: 'uranus', accent: '#62e8e7', orbit: [1.71, 0.5, -0.005] },
+    { name: 'Netuno', map: 'neptune', accent: '#819fff', orbit: [0.49, 0.58, -0.007] },
   ];
   let world = 5;
   function renderer() {
@@ -218,6 +226,7 @@ void main(){
       tilt = u('tilt'),
       worldUniform = u('world');
     const orbit = u('orbit');
+    const accent = u('accent');
     function texture(unit, name) {
       const tex = gl.createTexture();
       gl.uniform1i(u(name), unit);
@@ -260,6 +269,11 @@ void main(){
       if (world !== index || draw !== render) return;
       uploadMap(map);
       if (cloudMap) uploadClouds(cloudMap);
+      const rgb = planets[index].accent.slice(1).match(/../g);
+      gl.uniform3fv(
+        accent,
+        rgb.map((channel) => parseInt(channel, 16) / 255),
+      );
       loaded = index;
       render(t, x, y, index);
     };
@@ -359,6 +373,7 @@ void main(){
     const planet = planets[world];
     document.querySelector('#name').textContent = planet.name;
     document.querySelector('#number').textContent = String(world + 1).padStart(2, '0');
+    document.documentElement.style.setProperty('--accent', planet.accent);
     hero.dataset.world = world;
     hero.style.setProperty('--still', 'url(assets/' + planet.map + '.webp)');
     canvas.classList.remove('ready');

@@ -18,7 +18,7 @@
   color-scheme: dark;
   --ink: #ffffff;
   --muted: #bdbdbd;
-  --accent: #f6f6f6;
+  --accent: #ffda99;
   --line: #ffffff24;
   --dark: #050505;
 }
@@ -179,10 +179,16 @@ header {
   letter-spacing: -0.05em;
   gap: 11px;
 }
-.brand img {
-  transition: transform 0.65s;
+.brand .mark {
+  color: var(--accent);
+  width: 42px;
+  height: 42px;
+  stroke: none;
+  transition:
+    transform 0.65s,
+    color 0.32s;
 }
-.brand:hover img {
+.brand:hover .mark {
   transform: rotate(90deg);
 }
 nav {
@@ -211,7 +217,7 @@ nav a:after {
 nav a:first-child:after,
 nav a:hover:after {
   width: 16px;
-  box-shadow: 0 0 13px #ffffff;
+  box-shadow: 0 0 13px var(--accent);
 }
 .pill,
 .round {
@@ -268,7 +274,7 @@ dt,
   width: 38px;
   height: 1px;
   background: currentColor;
-  box-shadow: 0 0 9px #eeeeee80;
+  box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 55%, transparent);
 }
 h1 {
   font-size: clamp(80px, min(8.85vw, 14svh), 155px);
@@ -306,7 +312,7 @@ footer {
   background: var(--accent);
   color: #090909;
   border-color: transparent;
-  box-shadow: 0 0 42px #a0a0a018;
+  box-shadow: 0 0 38px color-mix(in srgb, var(--accent) 17%, transparent);
 }
 .social {
   font:
@@ -338,7 +344,7 @@ footer {
   transform: translateY(-2px);
 }
 .primary:hover {
-  background: #dedede;
+  background: color-mix(in srgb, var(--accent), white 32%);
 }
 .social:hover,
 button:hover,
@@ -425,13 +431,13 @@ footer {
   font-size: 13px;
 }
 #name {
-  color: #fff;
+  color: var(--accent);
   min-width: 82px;
 }
 .dash {
   height: 1px;
   width: 50px;
-  background: #b3b3b390;
+  background: color-mix(in srgb, var(--accent) 56%, transparent);
 }
 .block,
 footer {
@@ -463,7 +469,11 @@ h2 {
 }
 .example {
   background:
-    radial-gradient(ellipse at 60% 115%, #27272777, transparent 72%),
+    radial-gradient(
+      ellipse at 60% 115%,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent 72%
+    ),
     radial-gradient(#bababa18 0.85px, transparent 1px) 0 0 / 16px 16px,
     #0e0e0e;
   border: 1px solid var(--line);
@@ -576,7 +586,13 @@ dd:not(:last-child) {
   margin-bottom: 22px;
 }
 #contato {
-  background: radial-gradient(ellipse at 75% 110%, #31313166, transparent 55%), url(assets/estrelas.svg);
+  background:
+    radial-gradient(
+      ellipse at 75% 110%,
+      color-mix(in srgb, var(--accent) 12%, transparent),
+      transparent 55%
+    ),
+    url(assets/estrelas.svg);
   background-size: auto, 720px;
 }
 #contato h2 {
@@ -619,7 +635,7 @@ footer {
     font-size: 21px;
     gap: 8px;
   }
-  .brand img {
+  .brand .mark {
     width: 34px;
     height: 34px;
   }
@@ -914,5 +930,31 @@ footer .round {
   .dash,
   #number::after {
     display: none;
+  }
+}
+
+::selection {
+  background: var(--accent);
+  color: #080808;
+}
+.worlds .round:hover {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  h1 span,
+  h2 span,
+  .kicker,
+  .wave,
+  .legend,
+  #name {
+    transition: color 0.32s ease;
+  }
+  nav a::after,
+  .dash,
+  .kicker::before {
+    transition:
+      background-color 0.32s ease,
+      box-shadow 0.32s ease,
+      width 0.22s ease;
   }
 }

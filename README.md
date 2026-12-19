@@ -14,6 +14,6 @@ Sem etapa de build ou dependências externas em tempo de execução.
 
 ## Créditos da cena
 
-Os [mapas do Solar System Scope](https://www.solarsystemscope.com/textures/) são distribuídos sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Foram redimensionados, convertidos para WebP monocromático e ajustados em contraste. A Terra usa camadas de superfície e nuvens. As imagens estáticas reproduzem a renderização do shader.
+Os [mapas do Solar System Scope](https://www.solarsystemscope.com/textures/) são distribuídos sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Foram redimensionados, convertidos para WebP e ajustados em cor e contraste no shader. Cada planeta define a cor dos destaques do site e da iluminação da cena. A Terra usa camadas de superfície e nuvens. As imagens estáticas reproduzem a renderização do shader.
 
 Os tamanhos, as posições, as luas, os anéis e as velocidades são escolhas visuais. O seletor segue a ordem dos planetas a partir do Sol e começa em Saturno.
