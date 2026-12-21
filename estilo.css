@@ -1194,3 +1194,170 @@ footer .round {
     display: none;
   }
 }
+
+/* Projetos em cards com print real de cada site */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(40px, 4vw, 64px) clamp(24px, 3vw, 48px);
+}
+.card[hidden] {
+  display: none;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.shot {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #111;
+  aspect-ratio: 16 / 10;
+  isolation: isolate;
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+    filter 0.4s;
+  filter: saturate(0.92);
+}
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px #ffffff14;
+  background: linear-gradient(180deg, transparent 60%, #0000004d);
+  pointer-events: none;
+}
+.card:hover .shot img {
+  transform: scale(1.035);
+  filter: saturate(1.05);
+}
+.card:hover .shot {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  box-shadow: 0 24px 60px -30px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+.card .num {
+  font:
+    400 12px/1 Mono,
+    monospace;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.card .status {
+  font:
+    400 12px/1 Mono,
+    monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 7px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.card .status::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: #c9c9c9;
+  vertical-align: 1px;
+}
+.card .status.ar {
+  color: var(--accent);
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.card .status.ar::before {
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+}
+.card h3 {
+  margin: 14px 0 0;
+  font:
+    700 clamp(30px, 2.6vw, 44px) / 1 Space,
+    sans-serif;
+  letter-spacing: -0.05em;
+}
+.block .card p:not(.stack) {
+  margin-top: 12px;
+  color: var(--muted);
+  max-width: 48ch;
+}
+.card .stack {
+  margin-top: 14px;
+  font:
+    400 12px/1.4 Mono,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8f8f8f;
+}
+.card-actions {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+.card-actions .pill {
+  min-height: 46px;
+  font-size: 15px;
+  padding: 0 22px;
+}
+.card-actions .social {
+  font-size: 15px;
+  min-height: 46px;
+}
+#demo {
+  width: min(92vw, 640px);
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #0b0b0b;
+  color: var(--ink);
+}
+#demo::backdrop {
+  background: #000000b8;
+  backdrop-filter: blur(6px);
+}
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px 0 28px;
+}
+.dialog-head h3 {
+  font:
+    700 20px Space,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+#demo .example {
+  border: 0;
+  border-radius: 0 0 22px 22px;
+}
+@media (max-width: 860px) {
+  .cards {
+    grid-template-columns: 1fr;
+  }
+  .shot {
+    border-radius: 14px;
+  }
+}

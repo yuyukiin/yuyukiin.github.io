@@ -14,9 +14,9 @@
     <meta property="og:url" content="https://yuyukiin.github.io/" />
     <meta property="og:type" content="website" />
     <link rel="icon" href="assets/sinal.svg" />
-    <link rel="stylesheet" href="estilo.css?v=20261221" />
+    <link rel="stylesheet" href="estilo.css?v=20261221b" />
     <script src="orbita.js" defer></script>
-    <script src="interface.js?v=20261221" defer></script>
+    <script src="interface.js?v=20261221b" defer></script>
   </head>
   <body>
     <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -130,26 +130,78 @@
             <button class="on" data-filter="todos" aria-pressed="true">Todos</button
             ><button data-filter="ar" aria-pressed="false">No ar</button
             ><button data-filter="andamento" aria-pressed="false">Em andamento</button
-            ><button data-filter="breve" aria-pressed="false">Em planejamento</button>
+            ><button data-filter="breve" aria-pressed="false">Em breve</button>
           </div>
         </div>
-        <ol class="projects">
-          <li data-status="andamento">
-            <details>
-              <summary>
-                <span class="num">01</span><span class="name">Schema Inspector</span
-                ><span class="what">Relações em bancos sem documentação</span><span class="tags">Python · SQL</span
-                ><span class="status andamento">Em andamento</span>
-              </summary>
-              <div class="proj-body">
-                <div>
-                  <p>Quando um banco vem sem documentação, como descobrir quais tabelas se conectam?</p>
-                  <p>
-                    No meu TCC, desenvolvo uma ferramenta que lê só a estrutura do banco, sugere relações e
-                    mostra as evidências em um diagrama.
-                  </p>
-                </div>
-              <div class="example">
+        <div class="cards">
+          <article class="card" data-status="ar">
+            <a class="shot" href="editor-pdf/">
+              <img src="assets/projetos/editor-pdf.webp" alt="Tela inicial do Editor de PDF" width="1200" height="750" loading="lazy" />
+            </a>
+            <div class="card-meta">
+              <span class="num">01</span><span class="status ar">No ar</span>
+            </div>
+            <h3>Editor de PDF</h3>
+            <p>Edita o texto de um PDF no navegador. O texto antigo é apagado de dentro do arquivo e nada vai para servidor.</p>
+            <p class="stack">JavaScript · PDF.js · pdf-lib</p>
+            <div class="card-actions">
+              <a class="pill primary" href="editor-pdf/">Abrir <svg><use href="#arrow" /></svg></a>
+              <a class="social" href="https://github.com/yuyukiin/editor-pdf"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
+            </div>
+          </article>
+          <article class="card" data-status="ar">
+            <a class="shot" href="garimpo/">
+              <img src="assets/projetos/garimpo.webp" alt="Tela inicial do Garimpo, um geodo de ametista com o nome em cristal dourado" width="1200" height="750" loading="lazy" />
+            </a>
+            <div class="card-meta">
+              <span class="num">02</span><span class="status ar">No ar</span>
+            </div>
+            <h3>Garimpo</h3>
+            <p>Cole o link de um site, marque as imagens, vídeos, PDFs e documentos que quer e baixe tudo num ZIP com catálogo.</p>
+            <p class="stack">Python · FastAPI · Three.js</p>
+            <div class="card-actions">
+              <a class="pill primary" href="garimpo/">Abrir <svg><use href="#arrow" /></svg></a>
+              <a class="social" href="https://github.com/yuyukiin/garimpo"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
+            </div>
+          </article>
+          <article class="card" data-status="ar">
+            <a class="shot" href="sentinela/">
+              <img src="assets/projetos/sentinela.webp" alt="Tela inicial do Sentinela com um pássaro quero-quero e o título Se vazou, ele grita" width="1200" height="750" loading="lazy" />
+            </a>
+            <div class="card-meta">
+              <span class="num">03</span><span class="status ar">No ar</span>
+            </div>
+            <h3>Sentinela</h3>
+            <p>Mande o link de um site e receba um relatório dos dados sensíveis expostos, como CPF, senhas e chaves de API, por nível de risco.</p>
+            <p class="stack">Python · JavaScript</p>
+            <div class="card-actions">
+              <a class="pill primary" href="sentinela/">Abrir <svg><use href="#arrow" /></svg></a>
+              <a class="social" href="https://github.com/yuyukiin/sentinela"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
+            </div>
+          </article>
+          <article class="card" data-status="andamento">
+            <a class="shot" href="#demo">
+              <img src="assets/projetos/schema-inspector.webp" alt="Diagrama ligando a coluna cliente_id da tabela pedidos ao id da tabela clientes" width="1200" height="750" loading="lazy" />
+            </a>
+            <div class="card-meta">
+              <span class="num">04</span><span class="status andamento">Em andamento</span>
+            </div>
+            <h3>Schema Inspector</h3>
+            <p>TCC: lê só a estrutura de um banco sem documentação, sugere relações entre as tabelas e mostra as evidências num diagrama.</p>
+            <p class="stack">Python · SQL</p>
+            <div class="card-actions">
+              <button class="pill primary" type="button" data-open="demo">Ver simulação <svg><use href="#arrow" /></svg></button>
+            </div>
+          </article>
+        </div>
+        <dialog id="demo" aria-labelledby="demo-title">
+          <div class="dialog-head">
+            <h3 id="demo-title">Schema Inspector · simulação</h3>
+            <button class="round" type="button" data-close aria-label="Fechar">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
+            </button>
+          </div>
+          <div class="example">
                 <p class="mono">Simulação · Esquema fictício</p>
                 <div class="diagram" id="schema">
                   <div>
@@ -177,80 +229,7 @@
                 </button>
                 <p id="evidence" aria-live="polite" hidden></p>
               </div>
-              </div>
-            </details>
-          </li>
-          <li data-status="ar">
-            <details>
-              <summary>
-                <span class="num">02</span><span class="name">Editor de PDF</span
-                ><span class="what">Edita o texto de um PDF no navegador</span><span class="tags">JavaScript</span
-                ><span class="status ar">No ar</span>
-              </summary>
-              <div class="proj-body">
-                <div>
-                  <p>Precisa corrigir um nome ou uma data num PDF e não tem o arquivo original?</p>
-                  <p>
-                    Abra o PDF no navegador, clique no trecho e reescreva. O texto antigo é apagado de dentro
-                    do arquivo, a fonte nova imita a original e nada é enviado para servidor.
-                  </p>
-                  <div class="actions">
-                    <a class="pill primary" href="editor-pdf/"
-                      >Abrir o editor <svg><use href="#arrow" /></svg
-                    ></a>
-                    <a class="social" href="https://github.com/yuyukiin/editor-pdf"
-                      ><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg
-                    ></a>
-                  </div>
-                </div>
-                <a class="example sheet" href="editor-pdf/" aria-label="Abrir o Editor de PDF">
-                  <span class="mono">Prévia · Clique no texto e edite</span>
-                  <span class="paper" aria-hidden="true">
-                    <b class="ln title"></b>
-                    <span class="ln w90"></span><span class="ln w70"></span>
-                    <span class="edit"><s>12 de março de 2026</s><ins>21 de dezembro de 2026</ins></span>
-                    <span class="ln w80"></span><span class="ln w60"></span><span class="ln w85"></span>
-                  </span>
-                </a>
-              </div>
-            </details>
-          </li>
-          <li data-status="breve">
-            <details>
-              <summary>
-                <span class="num">03</span><span class="name">Garimpo</span
-                ><span class="what">Baixa as mídias que você marcar num site</span><span class="tags">Python</span
-                ><span class="status breve">Em planejamento</span>
-              </summary>
-              <div class="proj-body">
-                <div>
-                  <p>
-                    Colar o link de uma página, ver tudo o que ela tem (imagens, PDFs, documentos e vídeos),
-                    marcar o que interessa e baixar a seleção num ZIP, com um catálogo em JSON e CSV de cada
-                    arquivo.
-                  </p>
-                </div>
-              </div>
-            </details>
-          </li>
-          <li data-status="breve">
-            <details>
-              <summary>
-                <span class="num">04</span><span class="name">Sentinela</span
-                ><span class="what">Acha dados sensíveis expostos a partir de um link</span><span class="tags">Python</span
-                ><span class="status breve">Em planejamento</span>
-              </summary>
-              <div class="proj-body">
-                <div>
-                  <p>
-                    Enviar o link de um site próprio ou autorizado e receber um relatório dos dados pessoais
-                    expostos por engano, como CPF, e-mail e telefone, organizados por nível de risco.
-                  </p>
-                </div>
-              </div>
-            </details>
-          </li>
-        </ol>
+        </dialog>
       </section>
       <section id="sobre" class="wrap block">
         <p class="kicker">02 &nbsp;/&nbsp; Sobre</p>

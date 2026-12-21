@@ -107,16 +107,27 @@ new MutationObserver(tune).observe(document.querySelector('.hero'), {
   attributeFilter: ['data-world'],
 });
 
-// Filtro da lista de projetos.
+// Filtro dos projetos. Botões sem nenhum projeto ficam escondidos.
 const filters = document.querySelectorAll('.filters button');
+const cards = document.querySelectorAll('.cards .card');
 filters.forEach((btn) => {
+  const f = btn.dataset.filter;
+  btn.hidden = f !== 'todos' && ![...cards].some((c) => c.dataset.status === f);
   btn.onclick = () => {
     filters.forEach((b) => {
       b.classList.toggle('on', b === btn);
       b.setAttribute('aria-pressed', String(b === btn));
     });
-    document.querySelectorAll('.projects li').forEach((li) => {
-      li.hidden = btn.dataset.filter !== 'todos' && li.dataset.status !== btn.dataset.filter;
+    cards.forEach((c) => {
+      c.hidden = f !== 'todos' && c.dataset.status !== f;
     });
   };
+});
+
+// Simulação do Schema Inspector numa janela.
+const demo = document.querySelector('#demo');
+document.querySelectorAll('[data-open="demo"]').forEach((b) => (b.onclick = () => demo.showModal()));
+demo.querySelector('[data-close]').onclick = () => demo.close();
+demo.addEventListener('click', (e) => {
+  if (e.target === demo) demo.close();
 });
