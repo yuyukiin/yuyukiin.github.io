@@ -163,26 +163,51 @@
             <p id="evidence" aria-live="polite" hidden></p>
           </div>
         </div>
+        <div class="feature">
+          <div>
+            <h2>Editor de PDF</h2>
+            <p>Precisa corrigir um nome ou uma data num PDF e não tem o arquivo original?</p>
+            <p>
+              Abra o PDF no navegador, clique no trecho e reescreva. O editor cobre o texto antigo com a cor
+              do fundo, escolhe a fonte mais parecida e gera o arquivo novo sem mandar nada para servidor.
+            </p>
+            <p class="meta">JavaScript &nbsp;/&nbsp; PDF.js &nbsp;/&nbsp; pdf-lib &nbsp;/&nbsp; No ar</p>
+            <div class="actions">
+              <a class="pill primary" href="editor-pdf/"
+                >Abrir o editor <svg><use href="#arrow" /></svg
+              ></a>
+            </div>
+          </div>
+          <a class="example sheet" href="editor-pdf/" aria-label="Abrir o Editor de PDF">
+            <span class="mono">Prévia · Clique no texto e edite</span>
+            <span class="paper" aria-hidden="true">
+              <b class="ln title"></b>
+              <span class="ln w90"></span><span class="ln w70"></span>
+              <span class="edit"><s>Santa Maria, 12 de março</s><ins>Santa Maria, 21 de dezembro</ins></span>
+              <span class="ln w80"></span><span class="ln w60"></span><span class="ln w85"></span>
+            </span>
+          </a>
+        </div>
         <h3 class="mono">Próximas missões · Em planejamento</h3>
         <details>
-          <summary>Garimpo <small>Coleta de imagens</small></summary>
+          <summary>Conferente <small>Validação de migração</small></summary>
           <p>
-            Quero reunir as imagens de uma página, remover duplicatas e exportar a seleção em ZIP com um
-            catálogo JSON e CSV.
+            Comparar origem e destino depois de uma migração: contagem por tabela, hash por linha, chaves
+            órfãs e campos truncados, com um relatório que aponta exatamente o que não chegou.
           </p>
         </details>
         <details>
-          <summary>Sentinela <small>Privacidade de dados</small></summary>
+          <summary>Afluente <small>Pipeline de dados abertos</small></summary>
           <p>
-            A ideia é identificar dados pessoais publicados por engano em sites próprios ou autorizados e
-            organizar os achados por nível de risco.
+            Ingerir dados públicos de Santa Maria, organizar em camadas bruta, tratada e analítica em Parquet
+            e carregar no PostgreSQL, tudo rodando em Docker e com testes de qualidade a cada carga.
           </p>
         </details>
         <details>
-          <summary>Puxa <small>Download de vídeos</small></summary>
+          <summary>Molde <small>Documentos para tabelas</small></summary>
           <p>
-            Uma interface para escolher a qualidade de um vídeo público com download autorizado e acompanhar
-            o progresso da transferência.
+            Ler coleções do MongoDB, inferir o esquema dos documentos e gerar tabelas relacionais
+            normalizadas, com o mapeamento de cada campo registrado para conferência.
           </p>
         </details>
       </section>

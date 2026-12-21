@@ -1,0 +1,856 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#050505" />
+    <title>Editor de PDF — Yuri Alexander</title>
+    <meta
+      name="description"
+      content="Edite o texto de um PDF direto no navegador. O arquivo não sai do seu computador."
+    />
+    <link rel="icon" href="../assets/sinal.svg" />
+    <style>
+      @font-face {
+        font-family: Space;
+        src: url(../assets/space-grotesk.woff2);
+        font-weight: 700;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: DM;
+        src: url(../assets/dm-sans.woff2);
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Mono;
+        src: url(../assets/dm-mono.woff2);
+        font-display: swap;
+      }
+      :root {
+        color-scheme: dark;
+        --ink: #fff;
+        --muted: #bdbdbd;
+        --accent: #ffe16b;
+        --line: #ffffff24;
+        --dark: #050505;
+        --panel: #0e0e0e;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      body {
+        margin: 0;
+        background: var(--dark);
+        color: var(--ink);
+        font: 17px/1.65 DM, sans-serif;
+        overflow-x: clip;
+      }
+      h1,
+      p {
+        margin: 0;
+      }
+      a,
+      button,
+      label {
+        color: inherit;
+        -webkit-tap-highlight-color: transparent;
+      }
+      a {
+        text-decoration: none;
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        stroke-width: 1.7;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      :focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 4px;
+      }
+      .wrap {
+        width: min(89%, 1240px);
+        margin-inline: auto;
+      }
+      .mono {
+        font: 400 13px/1.45 Mono, monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: var(--accent);
+      }
+      .kicker {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .kicker:before {
+        content: '';
+        width: 38px;
+        height: 1px;
+        background: currentColor;
+        box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 55%, transparent);
+      }
+
+      /* Topo */
+      .top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 26px 0;
+      }
+      .back {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font: 700 15px Space, sans-serif;
+        letter-spacing: -0.02em;
+        color: var(--muted);
+        transition: color 0.2s;
+      }
+      .back:hover {
+        color: var(--accent);
+      }
+      .back svg {
+        transform: rotate(180deg);
+      }
+
+      /* Abertura */
+      #intro {
+        background:
+          radial-gradient(ellipse at 80% 120%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%),
+          url(../assets/estrelas.svg);
+        background-size: auto, 720px;
+        border-bottom: 1px solid var(--line);
+      }
+      .hero {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 7%;
+        align-items: center;
+        padding: clamp(28px, 5vw, 80px) 0 clamp(48px, 7vw, 110px);
+      }
+      h1 {
+        font: 700 clamp(54px, 7vw, 116px) / 0.92 Space, sans-serif;
+        letter-spacing: -0.07em;
+        margin: 24px 0 26px -0.04em;
+      }
+      h1 span {
+        color: var(--accent);
+      }
+      .lead {
+        color: #c9c9c9;
+        font-size: clamp(17px, 1.3vw, 20px);
+        max-width: 30em;
+        text-wrap: pretty;
+      }
+      .tags {
+        margin-top: 26px;
+        letter-spacing: 0.04em;
+      }
+      #drop {
+        display: grid;
+        place-items: center;
+        text-align: center;
+        gap: 10px;
+        min-height: 340px;
+        padding: 32px;
+        border: 1px dashed #ffffff55;
+        border-radius: 20px;
+        background:
+          radial-gradient(ellipse at 50% 115%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+          radial-gradient(#bababa18 0.85px, transparent 1px) 0 0 / 16px 16px,
+          var(--panel);
+        cursor: pointer;
+        transition: border-color 0.2s, transform 0.2s, background-color 0.2s;
+      }
+      #drop:hover,
+      #drop.over {
+        border-color: var(--accent);
+        transform: translateY(-3px);
+      }
+      #drop.over {
+        border-style: solid;
+      }
+      #drop .icon {
+        width: 74px;
+        height: 74px;
+        color: var(--accent);
+        stroke-width: 1.4;
+        filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent));
+      }
+      #drop strong {
+        font: 700 clamp(24px, 2.2vw, 32px) / 1.1 Space, sans-serif;
+        letter-spacing: -0.04em;
+      }
+      #drop span {
+        color: var(--muted);
+        font-size: 15px;
+      }
+      #drop .mono {
+        margin-top: 8px;
+        color: #8d8d8d;
+        font-size: 11px;
+      }
+
+      /* Como funciona */
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-bottom: 1px solid var(--line);
+      }
+      .steps div {
+        padding: clamp(30px, 4vw, 56px) clamp(0px, 2vw, 32px) clamp(30px, 4vw, 56px) 0;
+      }
+      .steps div + div {
+        border-left: 1px solid var(--line);
+        padding-left: clamp(20px, 2.5vw, 40px);
+      }
+      .steps b {
+        display: block;
+        font: 700 clamp(22px, 1.9vw, 30px) / 1.1 Space, sans-serif;
+        letter-spacing: -0.04em;
+        margin: 14px 0 10px;
+      }
+      .steps p {
+        color: var(--muted);
+        font-size: 16px;
+        max-width: 32ch;
+      }
+      .note {
+        color: #8f8f8f;
+        font-size: 14px;
+        padding: 26px 0 60px;
+        max-width: 80ch;
+      }
+
+      /* Editor */
+      #bar {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: none;
+        background: #050505e6;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--line);
+      }
+      #bar .wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        padding: 12px 0;
+      }
+      #fname {
+        flex: 1 1 200px;
+        font: 700 17px Space, sans-serif;
+        letter-spacing: -0.03em;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #count {
+        color: var(--accent);
+      }
+      button {
+        font: 700 15px Space, sans-serif;
+        letter-spacing: -0.02em;
+        min-height: 44px;
+        padding: 0 20px;
+        border-radius: 99px;
+        border: 1px solid #ffffff40;
+        background: #15151545;
+        cursor: pointer;
+        transition: background 0.2s, border-color 0.2s, transform 0.2s, color 0.2s;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
+        background: #ffffff15;
+        transform: translateY(-2px);
+      }
+      button.pri {
+        background: var(--accent);
+        border-color: transparent;
+        color: #090909;
+        box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 20%, transparent);
+      }
+      button.pri:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--accent), #fff 32%);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      #msg {
+        min-height: 24px;
+        margin: 18px auto 0;
+        color: var(--muted);
+        font-size: 15px;
+      }
+      #msg.err {
+        color: #ff8a73;
+      }
+      #pages {
+        display: grid;
+        justify-items: center;
+        gap: 40px;
+        padding: 30px 16px 90px;
+      }
+      .pg {
+        position: relative;
+        background: #fff;
+        box-shadow: 0 0 0 1px #ffffff1c, 0 20px 60px #000c;
+      }
+      .pg canvas {
+        display: block;
+      }
+      .pg .n {
+        position: absolute;
+        left: 0;
+        top: -26px;
+        font: 400 11px Mono, monospace;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: #8d8d8d;
+      }
+      .t {
+        position: absolute;
+        color: transparent;
+        white-space: pre;
+        cursor: text;
+        border-radius: 2px;
+        line-height: 1;
+        outline: 1px solid transparent;
+        transform-origin: 0 0;
+      }
+      .t:hover {
+        outline-color: #e0b800;
+        background: #ffe16b33;
+      }
+      .t.ed {
+        outline: 1px dashed #c9a400;
+      }
+      .t.on {
+        outline: 2px solid #e0b800;
+        z-index: 3;
+      }
+      body.editing #intro,
+      body.editing .steps,
+      body.editing .wrap:has(> .note) {
+        display: none;
+      }
+      body.editing #bar {
+        display: block;
+      }
+
+      @media (max-width: 860px) {
+        .hero,
+        .steps {
+          grid-template-columns: 1fr;
+        }
+        .steps div,
+        .steps div + div {
+          border-left: 0;
+          padding: 28px 0;
+        }
+        .steps div + div {
+          border-top: 1px solid var(--line);
+        }
+        #drop {
+          min-height: 260px;
+          margin-top: 34px;
+        }
+        .hero {
+          display: block;
+          padding-bottom: 56px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section id="intro">
+      <div class="wrap">
+        <nav class="top">
+          <a class="back" href="../#projetos"
+            ><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>Voltar ao portfólio</a
+          >
+          <span class="mono">Projeto · No ar</span>
+        </nav>
+        <div class="hero">
+          <div>
+            <p class="mono kicker">Ferramenta · Navegador</p>
+            <h1>Editor<br />de PDF<span>.</span></h1>
+            <p class="lead">
+              Corrigiu um nome, uma data ou um valor no último minuto? Abra o PDF, clique no trecho, escreva
+              por cima e baixe a versão nova. Sem cadastro e sem enviar o arquivo para servidor nenhum.
+            </p>
+            <p class="mono tags">JavaScript &nbsp;/&nbsp; PDF.js &nbsp;/&nbsp; pdf-lib</p>
+          </div>
+          <label id="drop" tabindex="0">
+            <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
+              <path d="M16 6h22l12 12v40H16z" />
+              <path d="M38 6v12h12" />
+              <path d="M33 48V28m-8 8 8-8 8 8" />
+            </svg>
+            <strong>Solte o PDF aqui</strong>
+            <span>ou clique para escolher um arquivo</span>
+            <p class="mono">Processado só no seu navegador</p>
+            <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="steps wrap" aria-label="Como funciona">
+      <div>
+        <p class="mono">01 · Envie</p>
+        <b>Abra o arquivo</b>
+        <p>Arraste o PDF ou clique na área acima. Funciona com qualquer PDF que tenha texto selecionável.</p>
+      </div>
+      <div>
+        <p class="mono">02 · Edite</p>
+        <b>Clique e reescreva</b>
+        <p>Passe o mouse para ver os trechos editáveis. Enter confirma, Esc cancela e dá para desfazer.</p>
+      </div>
+      <div>
+        <p class="mono">03 · Baixe</p>
+        <b>Leve a versão nova</b>
+        <p>O texto antigo é coberto com a cor do fundo e o novo entra numa fonte parecida com a original.</p>
+      </div>
+    </section>
+    <div class="wrap">
+      <p class="note">
+        Limites: PDFs escaneados são imagens e não têm texto para editar. A fonte nova é escolhida entre
+        Helvetica, Times e Courier, pela que mais se parece com a original.
+      </p>
+    </div>
+
+    <div id="bar">
+      <div class="wrap">
+        <span id="fname"></span>
+        <span id="count" class="mono">0 edições</span>
+        <button id="undo" disabled>Desfazer</button>
+        <button id="other">Outro PDF</button>
+        <button id="save" class="pri" disabled>Baixar PDF</button>
+      </div>
+    </div>
+    <div id="msg" class="wrap" role="status">Preparando o editor…</div>
+    <div id="pages"></div>
+
+    <script src="vendor/pdf.min.js"></script>
+    <script src="vendor/pdf-lib.min.js"></script>
+    <script>
+      {
+        const $ = (s) => document.querySelector(s);
+        const msg = $('#msg'),
+          pagesEl = $('#pages'),
+          fileIn = $('#file'),
+          drop = $('#drop');
+        let bytes = null,
+          name = 'documento.pdf',
+          blocks = [],
+          history = [],
+          busy = false;
+
+        const say = (t, err) => {
+          msg.textContent = t;
+          msg.className = 'wrap' + (err ? ' err' : '');
+        };
+        const libsOk = () => window.pdfjsLib && window.PDFLib;
+        if (libsOk()) {
+          pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+          say('');
+        } else say('O editor não carregou direito. Recarregue a página.', true);
+
+        drop.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileIn.click();
+          }
+        });
+        ['dragenter', 'dragover'].forEach((ev) =>
+          drop.addEventListener(ev, (e) => {
+            e.preventDefault();
+            drop.classList.add('over');
+          }),
+        );
+        ['dragleave', 'drop'].forEach((ev) =>
+          drop.addEventListener(ev, (e) => {
+            e.preventDefault();
+            drop.classList.remove('over');
+          }),
+        );
+        drop.addEventListener('drop', (e) => {
+          const f = e.dataTransfer.files[0];
+          if (f) open(f);
+        });
+        fileIn.addEventListener('change', () => {
+          const f = fileIn.files[0];
+          if (f) open(f);
+          fileIn.value = '';
+        });
+        $('#other').addEventListener('click', () => fileIn.click());
+        $('#undo').addEventListener('click', undo);
+        $('#save').addEventListener('click', save);
+
+        async function open(f) {
+          if (!libsOk()) return;
+          if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+            say('Esse arquivo não é um PDF. Escolha um arquivo .pdf.', true);
+            return;
+          }
+          say('Abrindo ' + f.name + '…');
+          try {
+            bytes = new Uint8Array(await f.arrayBuffer());
+            name = f.name;
+            const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
+            blocks = [];
+            history = [];
+            pagesEl.textContent = '';
+            document.body.classList.add('editing');
+            $('#fname').textContent = name;
+            window.scrollTo(0, 0);
+            const avail = Math.min(pagesEl.clientWidth - 32, 1100);
+            for (let p = 1; p <= doc.numPages; p++) {
+              say(`Desenhando a página ${p} de ${doc.numPages}…`);
+              await renderPage(doc, p, avail);
+            }
+            const n = blocks.length;
+            say(
+              n
+                ? `Pronto: ${doc.numPages} ${doc.numPages === 1 ? 'página' : 'páginas'} e ${n} trechos editáveis. Clique em qualquer texto para começar.`
+                : 'Este PDF não tem texto para editar. Provavelmente é uma imagem escaneada.',
+              !n,
+            );
+            refresh();
+          } catch (err) {
+            console.error(err);
+            say('Não deu para abrir este PDF: ' + (err.message || err), true);
+          }
+        }
+
+        async function renderPage(doc, p, avail) {
+          const page = await doc.getPage(p);
+          const base = page.getViewport({ scale: 1 });
+          const scale = Math.max(0.5, Math.min(2, avail / base.width));
+          const vp = page.getViewport({ scale });
+          const dpr = window.devicePixelRatio || 1;
+          const wrap = document.createElement('div');
+          wrap.className = 'pg';
+          wrap.style.width = vp.width + 'px';
+          wrap.style.height = vp.height + 'px';
+          const lbl = document.createElement('span');
+          lbl.className = 'n';
+          lbl.textContent = 'Página ' + String(p).padStart(2, '0');
+          const cv = document.createElement('canvas');
+          cv.width = Math.floor(vp.width * dpr);
+          cv.height = Math.floor(vp.height * dpr);
+          cv.style.width = vp.width + 'px';
+          cv.style.height = vp.height + 'px';
+          wrap.append(lbl, cv);
+          pagesEl.append(wrap);
+          const ctx = cv.getContext('2d', { willReadFrequently: true });
+          await page.render({
+            canvasContext: ctx,
+            viewport: vp,
+            transform: dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null,
+          }).promise;
+          const tc = await page.getTextContent();
+          for (const b of mergeItems(tc.items)) {
+            const st = tc.styles[b.fontName] || {};
+            let fname = '';
+            try {
+              fname = page.commonObjs.get(b.fontName)?.name || '';
+            } catch (e) {}
+            b.family = pickFamily(st.fontFamily, fname);
+            b.bold = /bold|black|heavy|semibold|demi/i.test(fname);
+            b.italic = /italic|oblique/i.test(fname);
+            b.page = p - 1;
+            b.scale = scale;
+            b.vp = vp;
+            addBlock(b, wrap, ctx, dpr);
+          }
+        }
+
+        function mergeItems(items) {
+          const out = [];
+          let cur = null;
+          for (const it of items) {
+            if (!it.str || !it.transform) continue;
+            const [a, b, c, d, e, f] = it.transform;
+            if (Math.abs(b) > 0.01 || Math.abs(c) > 0.01 || a <= 0) continue;
+            const size = Math.hypot(c, d) || Math.abs(d) || it.height;
+            if (!it.str.trim() && !cur) continue;
+            if (
+              cur &&
+              Math.abs(cur.y - f) < size * 0.2 &&
+              Math.abs(cur.size - size) < 0.5 &&
+              e >= cur.x + cur.w - size * 0.3 &&
+              e - (cur.x + cur.w) < size * 1.2
+            ) {
+              const gap = e - (cur.x + cur.w);
+              if (gap > size * 0.15 && !/\s$/.test(cur.str) && !/^\s/.test(it.str)) cur.str += ' ';
+              cur.str += it.str;
+              cur.w = Math.max(cur.w, e + it.width - cur.x);
+            } else {
+              if (cur) out.push(cur);
+              cur = { str: it.str, x: e, y: f, w: it.width, size, fontName: it.fontName };
+            }
+            if (it.hasEOL) {
+              out.push(cur);
+              cur = null;
+            }
+          }
+          if (cur) out.push(cur);
+          return out.filter((b) => b.str.trim()).map((b) => ((b.str = b.str.replace(/\s+$/, '')), b));
+        }
+
+        function pickFamily(fam, fname) {
+          const s = (fname + ' ' + (fam || '')).toLowerCase();
+          if (/courier|mono|consol/.test(s)) return 'mono';
+          if (/times|serif|georgia|garamond|cambria|book|roman|minion/.test(s) && !/sans/.test(s)) return 'serif';
+          return 'sans';
+        }
+
+        function sampleColors(b, ctx, dpr) {
+          const vp = b.vp;
+          const [x0, y0] = vp.convertToViewportPoint(b.x, b.y + b.size * 0.8);
+          const [x1, y1] = vp.convertToViewportPoint(b.x + b.w, b.y - b.size * 0.2);
+          const sx = Math.max(0, Math.floor(Math.min(x0, x1) * dpr)),
+            sy = Math.max(0, Math.floor(Math.min(y0, y1) * dpr));
+          const sw = Math.max(1, Math.min(ctx.canvas.width - sx, Math.ceil(Math.abs(x1 - x0) * dpr))),
+            sh = Math.max(1, Math.min(ctx.canvas.height - sy, Math.ceil(Math.abs(y1 - y0) * dpr)));
+          let bg = [255, 255, 255],
+            fg = [0, 0, 0];
+          try {
+            const d = ctx.getImageData(sx, sy, sw, sh).data;
+            const counts = new Map();
+            let min = 1e9;
+            for (let i = 0; i < d.length; i += 16) {
+              const r = d[i],
+                g = d[i + 1],
+                bl = d[i + 2];
+              const k = ((r >> 3) << 10) | ((g >> 3) << 5) | (bl >> 3);
+              counts.set(k, (counts.get(k) || 0) + 1);
+              const l = r * 0.3 + g * 0.59 + bl * 0.11;
+              if (l < min) {
+                min = l;
+                fg = [r, g, bl];
+              }
+            }
+            let best = 0,
+              bk = null;
+            for (const [k, v] of counts)
+              if (v > best) {
+                best = v;
+                bk = k;
+              }
+            if (bk !== null)
+              bg = [((bk >> 10) & 31) * 8 + 4, ((bk >> 5) & 31) * 8 + 4, (bk & 31) * 8 + 4].map((v) => Math.min(255, v));
+            const lb = bg[0] * 0.3 + bg[1] * 0.59 + bg[2] * 0.11;
+            if (Math.abs(lb - min) < 40) fg = lb > 128 ? [0, 0, 0] : [255, 255, 255];
+          } catch (e) {}
+          return { bg, fg };
+        }
+
+        const cssFam = {
+          sans: 'Helvetica,Arial,sans-serif',
+          serif: '"Times New Roman",Times,serif',
+          mono: '"Courier New",Courier,monospace',
+        };
+
+        function addBlock(b, wrap, ctx, dpr) {
+          const { bg, fg } = sampleColors(b, ctx, dpr);
+          b.bg = bg;
+          b.fg = fg;
+          b.orig = b.str;
+          b.text = b.str;
+          const [left, base] = b.vp.convertToViewportPoint(b.x, b.y);
+          const fs = b.size * b.scale;
+          const el = document.createElement('span');
+          el.className = 't';
+          el.textContent = b.str;
+          Object.assign(el.style, {
+            left: left + 'px',
+            top: base - fs * 0.88 + 'px',
+            fontSize: fs + 'px',
+            height: fs * 1.12 + 'px',
+            minWidth: b.w * b.scale + 'px',
+            fontFamily: cssFam[b.family],
+            fontWeight: b.bold ? '700' : '400',
+            fontStyle: b.italic ? 'italic' : 'normal',
+          });
+          el.title = 'Clique para editar';
+          b.el = el;
+          b.id = blocks.length;
+          blocks.push(b);
+          wrap.append(el);
+          fit(b);
+          el.addEventListener('click', () => startEdit(b));
+        }
+
+        // Comprime o texto invisível até a largura original, para a área de clique bater com o PDF.
+        function fit(b) {
+          const el = b.el;
+          el.style.transform = '';
+          if (b.text === b.orig && !el.classList.contains('on')) {
+            const w = el.scrollWidth,
+              tw = b.w * b.scale;
+            if (w > 0 && tw > 0) el.style.transform = `scaleX(${Math.min(1.5, tw / w)})`;
+          }
+        }
+
+        function paint(b) {
+          const el = b.el,
+            ed = b.text !== b.orig;
+          el.classList.toggle('ed', ed);
+          if (ed || el.classList.contains('on')) {
+            el.style.background = `rgb(${b.bg})`;
+            el.style.color = `rgb(${b.fg})`;
+          } else {
+            el.style.background = '';
+            el.style.color = '';
+          }
+          fit(b);
+        }
+
+        function startEdit(b) {
+          const el = b.el;
+          if (el.isContentEditable) return;
+          el.classList.add('on');
+          el.contentEditable = 'plaintext-only';
+          if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true';
+          el.textContent = b.text;
+          paint(b);
+          el.focus();
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const s = getSelection();
+          s.removeAllRanges();
+          s.addRange(r);
+          const before = b.text;
+          const key = (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              el.blur();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              el.textContent = before;
+              el.blur();
+            }
+          };
+          const done = () => {
+            el.removeEventListener('keydown', key);
+            el.removeEventListener('blur', done);
+            el.contentEditable = 'false';
+            el.classList.remove('on');
+            const v = el.textContent.replace(/[\r\n]+/g, ' ');
+            if (v !== before) {
+              history.push({ b, prev: before });
+              b.text = v;
+            }
+            el.textContent = b.text;
+            paint(b);
+            refresh();
+          };
+          el.addEventListener('keydown', key);
+          el.addEventListener('blur', done);
+        }
+
+        function undo() {
+          const h = history.pop();
+          if (!h) return;
+          h.b.text = h.prev;
+          h.b.el.textContent = h.prev;
+          paint(h.b);
+          refresh();
+        }
+
+        function refresh() {
+          const n = blocks.filter((b) => b.text !== b.orig).length;
+          $('#count').textContent = n === 1 ? '1 edição' : n + ' edições';
+          $('#undo').disabled = !history.length;
+          $('#save').disabled = !bytes || busy;
+        }
+
+        const fontKey = {
+          sans: ['Helvetica', 'HelveticaBold', 'HelveticaOblique', 'HelveticaBoldOblique'],
+          serif: ['TimesRoman', 'TimesRomanBold', 'TimesRomanItalic', 'TimesRomanBoldItalic'],
+          mono: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'],
+        };
+
+        function safeText(font, t) {
+          let out = '';
+          for (const ch of t) {
+            try {
+              font.widthOfTextAtSize(ch, 10);
+              out += ch;
+            } catch (e) {
+              out += '?';
+            }
+          }
+          return out;
+        }
+
+        async function build() {
+          const { PDFDocument, StandardFonts, rgb } = PDFLib;
+          const doc = await PDFDocument.load(bytes.slice(), { ignoreEncryption: true });
+          const fonts = {};
+          const getFont = async (k) => fonts[k] || (fonts[k] = await doc.embedFont(StandardFonts[k]));
+          const pages = doc.getPages();
+          const c = (v) => rgb(v[0] / 255, v[1] / 255, v[2] / 255);
+          for (const b of blocks) {
+            if (b.text === b.orig) continue;
+            const pg = pages[b.page];
+            const font = await getFont(fontKey[b.family][(b.bold ? 1 : 0) + (b.italic ? 2 : 0)]);
+            const txt = safeText(font, b.text);
+            const nw = txt ? font.widthOfTextAtSize(txt, b.size) : 0;
+            pg.drawRectangle({
+              x: b.x - b.size * 0.05,
+              y: b.y - b.size * 0.25,
+              width: Math.max(b.w, nw) + b.size * 0.1,
+              height: b.size * 1.15,
+              color: c(b.bg),
+            });
+            if (txt) pg.drawText(txt, { x: b.x, y: b.y, size: b.size, font, color: c(b.fg) });
+          }
+          return doc.save();
+        }
+
+        async function save() {
+          if (busy || !bytes) return;
+          busy = true;
+          refresh();
+          say('Montando o PDF editado…');
+          const fn = name.replace(/\.pdf$/i, '') + '-editado.pdf';
+          try {
+            const out = await build();
+            const url = URL.createObjectURL(new Blob([out], { type: 'application/pdf' }));
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fn;
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+            say('Download iniciado: ' + fn);
+          } catch (err) {
+            console.error(err);
+            say('Não deu para gerar o PDF: ' + (err.message || err), true);
+          }
+          busy = false;
+          refresh();
+        }
+      }
+    </script>
+  </body>
+</html>
