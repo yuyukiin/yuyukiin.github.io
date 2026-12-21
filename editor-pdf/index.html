@@ -693,6 +693,24 @@
         background: var(--red);
         color: #fff8ef;
       }
+      button.ghost {
+        box-shadow: none;
+        border-style: dashed;
+        background: transparent;
+      }
+      button.ghost:hover:not(:disabled) {
+        box-shadow: none;
+        border-style: solid;
+        color: var(--red);
+        border-color: var(--red);
+      }
+      button.warn,
+      button.warn:hover:not(:disabled) {
+        background: var(--ink);
+        color: var(--paper);
+        border-style: solid;
+        border-color: var(--ink);
+      }
       button:disabled {
         opacity: 0.4;
         cursor: default;
@@ -912,7 +930,7 @@
       <header class="wrap slug">
         <svg class="reg" aria-hidden="true"><use href="#reg" /></svg>
         <span class="mono">Editor de PDF</span>
-        <span class="mono hide-sm" style="color: var(--ink-2)">Prova nº 01 · Santa Maria, RS</span>
+        <span class="mono hide-sm" style="color: var(--ink-2)">Prova nº 01</span>
         <span class="grow" aria-hidden="true"></span>
         <a class="mono" href="https://yuyukiin.github.io/#projetos">← Portfólio</a>
       </header>
@@ -982,10 +1000,10 @@
           <div>
             <span
               >Nenhum arquivo é enviado<em>✦</em>Funciona offline depois de aberto<em>✦</em>Clique, reescreva,
-              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Desfazer ilimitado<em>✦</em></span
+              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Texto antigo apagado de verdade<em>✦</em>Desfazer ilimitado<em>✦</em></span
             ><span
               >Nenhum arquivo é enviado<em>✦</em>Funciona offline depois de aberto<em>✦</em>Clique, reescreva,
-              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Desfazer ilimitado<em>✦</em></span
+              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Texto antigo apagado de verdade<em>✦</em>Desfazer ilimitado<em>✦</em></span
             >
           </div>
         </div>
@@ -1021,7 +1039,7 @@
               ></span>
               <p class="mono num">03 · Aprove</p>
               <h3>Baixe a versão nova</h3>
-              <p>O texto antigo é coberto com a cor do fundo e o novo entra na fonte mais parecida.</p>
+              <p>O texto antigo é apagado de dentro do arquivo e o novo entra na fonte mais parecida.</p>
             </article>
           </div>
         </section>
@@ -1031,8 +1049,8 @@
         <ol>
           <li>PDFs escaneados são imagens e não têm texto para editar.</li>
           <li>
-            O texto antigo fica coberto, não apagado: quem copiar o texto do arquivo ainda pode encontrar o
-            original.
+            O texto antigo é apagado do arquivo, não só coberto. Se algum trecho não puder ser apagado (por
+            exemplo, texto dentro de um modelo repetido em várias páginas), o editor cobre e avisa na hora.
           </li>
           <li>A fonte nova é Helvetica, Times ou Courier, escolhida pela mais próxima da original.</li>
         </ol>
@@ -1047,6 +1065,7 @@
     <div id="desk">
       <div id="bar">
         <div class="wrap">
+          <button id="home" class="ghost">← Início</button>
           <div class="file">
             <span class="mono">Em revisão</span>
             <span id="fname"></span>
@@ -1065,6 +1084,7 @@
 
     <script src="vendor/pdf.min.js"></script>
     <script src="vendor/pdf-lib.min.js"></script>
+    <script src="apagar.js"></script>
     <script>
       {
         const $ = (s) => document.querySelector(s);
@@ -1077,7 +1097,8 @@
           name = 'documento.pdf',
           blocks = [],
           history = [],
-          busy = false;
+          busy = false,
+          savedOnce = false;
 
         const say = (t, err) => {
           msg.textContent = t;
@@ -1142,6 +1163,7 @@
             const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
             blocks = [];
             history = [];
+            savedOnce = false;
             pagesEl.textContent = '';
             $('#fname').textContent = name;
             const avail = Math.min(pagesEl.clientWidth - 64, 1000);
@@ -1387,6 +1409,7 @@
             el.classList.remove('on');
             const v = el.textContent.replace(/[\r\n]+/g, ' ');
             if (v !== before) {
+              savedOnce = false;
               history.push({ b, prev: before });
               b.text = v;
             }
@@ -1434,39 +1457,95 @@
           return out;
         }
 
-        async function build() {
+        // Região de um trecho em coordenadas do PDF, larga o bastante para o texto novo.
+        const region = (b, nw = 0) => ({
+          x0: b.x - b.size * 0.05,
+          x1: b.x + Math.max(b.w, nw) + b.size * 0.05,
+          y0: b.y - b.size * 0.3,
+          y1: b.y + b.size * 0.7,
+        });
+
+        // Monta o PDF novo. Os trechos em `cover` não puderam ser apagados de dentro do
+        // arquivo e ganham um retângulo da cor do fundo por cima.
+        async function build(cover = new Set()) {
           const { PDFDocument, StandardFonts, rgb } = PDFLib;
           const doc = await PDFDocument.load(bytes.slice(), { ignoreEncryption: true });
           const fonts = {};
           const getFont = async (k) => fonts[k] || (fonts[k] = await doc.embedFont(StandardFonts[k]));
           const pages = doc.getPages();
           const c = (v) => rgb(v[0] / 255, v[1] / 255, v[2] / 255);
-          for (const b of blocks) {
-            if (b.text === b.orig) continue;
+          const edited = blocks.filter((b) => b.text !== b.orig);
+
+          // 1. Apaga o texto original de cada página editada.
+          const byPage = new Map();
+          for (const b of edited) {
+            if (!byPage.has(b.page)) byPage.set(b.page, []);
+            byPage.get(b.page).push(region(b));
+          }
+          for (const [p, regs] of byPage) {
+            try {
+              Apagar.redactPage(PDFLib, doc, pages[p], regs);
+            } catch (e) {
+              console.warn('Não consegui apagar o texto da página', p + 1, e);
+            }
+          }
+
+          // 2. Escreve o texto novo.
+          const written = [];
+          for (const b of edited) {
             const pg = pages[b.page];
             const font = await getFont(fontKey[b.family][(b.bold ? 1 : 0) + (b.italic ? 2 : 0)]);
             const txt = safeText(font, b.text);
             const nw = txt ? font.widthOfTextAtSize(txt, b.size) : 0;
-            pg.drawRectangle({
-              x: b.x - b.size * 0.05,
-              y: b.y - b.size * 0.25,
-              width: Math.max(b.w, nw) + b.size * 0.1,
-              height: b.size * 1.15,
-              color: c(b.bg),
-            });
+            if (cover.has(b))
+              pg.drawRectangle({
+                x: b.x - b.size * 0.05,
+                y: b.y - b.size * 0.25,
+                width: Math.max(b.w, nw) + b.size * 0.1,
+                height: b.size * 1.15,
+                color: c(b.bg),
+              });
             if (txt) pg.drawText(txt, { x: b.x, y: b.y, size: b.size, font, color: c(b.fg) });
+            written.push({ b, txt, nw });
           }
-          return doc.save();
+          return { out: await doc.save(), written };
+        }
+
+        // Relê o PDF gerado e devolve os trechos em que ainda sobrou texto além do novo.
+        async function leftovers(out, written) {
+          const doc = await pdfjsLib.getDocument({ data: out.slice() }).promise;
+          const norm = (t) => t.replace(/\s+/g, '');
+          const cache = new Map();
+          const bad = new Set();
+          for (const { b, txt, nw } of written) {
+            if (!cache.has(b.page)) cache.set(b.page, (await (await doc.getPage(b.page + 1)).getTextContent()).items);
+            const r = region(b, nw);
+            const found = cache
+              .get(b.page)
+              .filter((it) => {
+                if (!it.transform || !it.str) return false;
+                const cx = it.transform[4] + it.width / 2,
+                  y = it.transform[5];
+                return cx >= r.x0 && cx <= r.x1 && y >= r.y0 && y <= r.y1;
+              })
+              .map((it) => it.str)
+              .join('');
+            if (norm(found) !== norm(txt)) bad.add(b);
+          }
+          await doc.destroy();
+          return bad;
         }
 
         async function save() {
           if (busy || !bytes) return;
           busy = true;
           refresh();
-          say('Passando a limpo…');
+          say('Apagando o texto antigo e passando a limpo…');
           const fn = name.replace(/\.pdf$/i, '') + '-editado.pdf';
           try {
-            const out = await build();
+            let { out, written } = await build();
+            const bad = await leftovers(out, written);
+            if (bad.size) ({ out } = await build(bad));
             const url = URL.createObjectURL(new Blob([out], { type: 'application/pdf' }));
             const a = document.createElement('a');
             a.href = url;
@@ -1475,7 +1554,13 @@
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
-            say('Download iniciado: ' + fn);
+            say(
+              bad.size
+                ? `Download iniciado: ${fn}. Atenção: ${bad.size === 1 ? '1 trecho não pôde' : bad.size + ' trechos não puderam'} ser apagados de dentro do arquivo e ${bad.size === 1 ? 'foi coberto' : 'foram cobertos'}. Quem copiar o texto do PDF ainda pode achar o original.`
+                : `Download iniciado: ${fn}. O texto antigo foi apagado do arquivo.`,
+              bad.size > 0,
+            );
+            savedOnce = true;
             seal.classList.remove('go');
             void seal.offsetWidth;
             seal.classList.add('go');
@@ -1485,6 +1570,34 @@
           }
           busy = false;
           refresh();
+        }
+
+        // Volta para a página inicial. Com correções não baixadas, pede um segundo clique.
+        let homeTimer = 0;
+        const homeBtn = $('#home');
+        homeBtn.addEventListener('click', () => {
+          const pending = blocks.some((b) => b.text !== b.orig) && !savedOnce;
+          if (pending && !homeBtn.classList.contains('warn')) {
+            homeBtn.classList.add('warn');
+            homeBtn.textContent = 'Descartar e voltar?';
+            clearTimeout(homeTimer);
+            homeTimer = setTimeout(resetHome, 3500);
+            return;
+          }
+          clearTimeout(homeTimer);
+          resetHome();
+          bytes = null;
+          blocks = [];
+          history = [];
+          pagesEl.textContent = '';
+          say('');
+          document.body.classList.remove('editing');
+          window.scrollTo(0, 0);
+          refresh();
+        });
+        function resetHome() {
+          homeBtn.classList.remove('warn');
+          homeBtn.textContent = '← Início';
         }
       }
     </script>

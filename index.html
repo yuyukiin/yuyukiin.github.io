@@ -7,7 +7,7 @@
     <title>Yuri Alexander — Migração de dados e ETL</title>
     <meta
       name="description"
-      content="Portfólio de Yuri Alexander. Migração de dados na GestãoDS, ETL em Python e SQL e pesquisa sobre bancos legados na UFN."
+      content="Portfólio de Yuri Alexander. Migração de dados, ETL em Python e SQL e pesquisa sobre bancos legados."
     />
     <meta property="og:title" content="Yuri Alexander — Migração de dados e ETL" />
     <meta property="og:image" content="https://yuyukiin.github.io/assets/saturn.webp" />
@@ -83,8 +83,8 @@
           <p class="kicker">Migração de dados &amp; ETL</p>
           <h1>Yuri<br />Alexander<span>.</span></h1>
           <p class="lead">
-            Na GestãoDS, uso Python e SQL para migrar dados entre sistemas e conferir se os registros
-            chegaram completos ao destino.
+            Uso Python e SQL para migrar dados entre sistemas e conferir se os registros chegaram
+            completos ao destino.
           </p>
           <div class="actions">
             <a class="pill primary" href="#projetos"
@@ -124,85 +124,133 @@
 
       <section id="projetos" class="wrap block">
         <p class="kicker">01 &nbsp;/&nbsp; Projetos</p>
-        <div class="feature">
-          <div>
-            <h2>Schema Inspector</h2>
-            <p>Quando um banco vem sem documentação, como descobrir quais tabelas se conectam?</p>
-            <p>
-              No meu TCC, desenvolvo uma ferramenta que lê só a estrutura do banco, sugere relações e mostra
-              as evidências em um diagrama.
-            </p>
-            <p class="meta">Python &nbsp;/&nbsp; SQL &nbsp;/&nbsp; TCC em andamento</p>
-          </div>
-          <div class="example">
-            <p class="mono">Simulação · Esquema fictício</p>
-            <div class="diagram" id="schema">
-              <div>
-                <strong>pedidos</strong><code>id</code
-                ><code class="key">cliente_id <b id="type">INT</b></code
-                ><code>total</code>
-              </div>
-              <svg viewBox="0 0 80 42" preserveAspectRatio="none">
-                <path d="M0 39 H30 Q40 39 40 29 V13 Q40 3 50 3 H80" />
-              </svg>
-              <div>
-                <strong>clientes</strong><code class="key">id <b>INT</b></code
-                ><code>nome</code><code>cidade</code>
-              </div>
-            </div>
-            <div class="switcher">
-              <label for="column">Tipo de cliente_id</label>
-              <select id="column">
-                <option>INT</option>
-                <option>DATE</option>
-              </select>
-            </div>
-            <button id="infer" class="pill" aria-expanded="false" aria-controls="evidence">
-              Inferir relação <svg><use href="#arrow" /></svg>
-            </button>
-            <p id="evidence" aria-live="polite" hidden></p>
+        <div class="proj-head">
+          <h2>Projetos</h2>
+          <div class="filters" role="group" aria-label="Filtrar projetos">
+            <button class="on" data-filter="todos" aria-pressed="true">Todos</button
+            ><button data-filter="ar" aria-pressed="false">No ar</button
+            ><button data-filter="andamento" aria-pressed="false">Em andamento</button
+            ><button data-filter="breve" aria-pressed="false">Em planejamento</button>
           </div>
         </div>
-        <div class="feature">
-          <div>
-            <h2>Editor de PDF</h2>
-            <p>Precisa corrigir um nome ou uma data num PDF e não tem o arquivo original?</p>
-            <p>
-              Abra o PDF no navegador, clique no trecho e reescreva. O editor cobre o texto antigo com a cor
-              do fundo, escolhe a fonte mais parecida e gera o arquivo novo sem mandar nada para servidor.
-            </p>
-            <p class="meta">JavaScript &nbsp;/&nbsp; PDF.js &nbsp;/&nbsp; pdf-lib &nbsp;/&nbsp; No ar</p>
-            <div class="actions">
-              <a class="pill primary" href="editor-pdf/"
-                >Abrir o editor <svg><use href="#arrow" /></svg
-              ></a>
-            </div>
-          </div>
-          <a class="example sheet" href="editor-pdf/" aria-label="Abrir o Editor de PDF">
-            <span class="mono">Prévia · Clique no texto e edite</span>
-            <span class="paper" aria-hidden="true">
-              <b class="ln title"></b>
-              <span class="ln w90"></span><span class="ln w70"></span>
-              <span class="edit"><s>Santa Maria, 12 de março</s><ins>Santa Maria, 21 de dezembro</ins></span>
-              <span class="ln w80"></span><span class="ln w60"></span><span class="ln w85"></span>
-            </span>
-          </a>
-        </div>
-        <h3 class="mono">Próximas missões · Em planejamento</h3>
-        <details>
-          <summary>Garimpo <small>Coleta de mídias de um site</small></summary>
-          <p>
-            Colar o link de uma página, ver tudo o que ela tem (imagens, PDFs, documentos e vídeos), marcar o
-            que interessa e baixar a seleção num ZIP, com um catálogo em JSON e CSV de cada arquivo.
-          </p>
-        </details>
-        <details>
-          <summary>Sentinela <small>Dados sensíveis por link</small></summary>
-          <p>
-            Enviar o link de um site próprio ou autorizado e receber um relatório dos dados pessoais expostos
-            por engano, como CPF, e-mail e telefone, organizados por nível de risco.
-          </p>
-        </details>
+        <ol class="projects">
+          <li data-status="andamento">
+            <details>
+              <summary>
+                <span class="num">01</span><span class="name">Schema Inspector</span
+                ><span class="what">Relações em bancos sem documentação</span><span class="tags">Python · SQL</span
+                ><span class="status andamento">Em andamento</span>
+              </summary>
+              <div class="proj-body">
+                <div>
+                  <p>Quando um banco vem sem documentação, como descobrir quais tabelas se conectam?</p>
+                  <p>
+                    No meu TCC, desenvolvo uma ferramenta que lê só a estrutura do banco, sugere relações e
+                    mostra as evidências em um diagrama.
+                  </p>
+                </div>
+              <div class="example">
+                <p class="mono">Simulação · Esquema fictício</p>
+                <div class="diagram" id="schema">
+                  <div>
+                    <strong>pedidos</strong><code>id</code
+                    ><code class="key">cliente_id <b id="type">INT</b></code
+                    ><code>total</code>
+                  </div>
+                  <svg viewBox="0 0 80 42" preserveAspectRatio="none">
+                    <path d="M0 39 H30 Q40 39 40 29 V13 Q40 3 50 3 H80" />
+                  </svg>
+                  <div>
+                    <strong>clientes</strong><code class="key">id <b>INT</b></code
+                    ><code>nome</code><code>cidade</code>
+                  </div>
+                </div>
+                <div class="switcher">
+                  <label for="column">Tipo de cliente_id</label>
+                  <select id="column">
+                    <option>INT</option>
+                    <option>DATE</option>
+                  </select>
+                </div>
+                <button id="infer" class="pill" aria-expanded="false" aria-controls="evidence">
+                  Inferir relação <svg><use href="#arrow" /></svg>
+                </button>
+                <p id="evidence" aria-live="polite" hidden></p>
+              </div>
+              </div>
+            </details>
+          </li>
+          <li data-status="ar">
+            <details>
+              <summary>
+                <span class="num">02</span><span class="name">Editor de PDF</span
+                ><span class="what">Edita o texto de um PDF no navegador</span><span class="tags">JavaScript</span
+                ><span class="status ar">No ar</span>
+              </summary>
+              <div class="proj-body">
+                <div>
+                  <p>Precisa corrigir um nome ou uma data num PDF e não tem o arquivo original?</p>
+                  <p>
+                    Abra o PDF no navegador, clique no trecho e reescreva. O texto antigo é apagado de dentro
+                    do arquivo, a fonte nova imita a original e nada é enviado para servidor.
+                  </p>
+                  <div class="actions">
+                    <a class="pill primary" href="editor-pdf/"
+                      >Abrir o editor <svg><use href="#arrow" /></svg
+                    ></a>
+                    <a class="social" href="https://github.com/yuyukiin/editor-pdf"
+                      ><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg
+                    ></a>
+                  </div>
+                </div>
+                <a class="example sheet" href="editor-pdf/" aria-label="Abrir o Editor de PDF">
+                  <span class="mono">Prévia · Clique no texto e edite</span>
+                  <span class="paper" aria-hidden="true">
+                    <b class="ln title"></b>
+                    <span class="ln w90"></span><span class="ln w70"></span>
+                    <span class="edit"><s>12 de março de 2026</s><ins>21 de dezembro de 2026</ins></span>
+                    <span class="ln w80"></span><span class="ln w60"></span><span class="ln w85"></span>
+                  </span>
+                </a>
+              </div>
+            </details>
+          </li>
+          <li data-status="breve">
+            <details>
+              <summary>
+                <span class="num">03</span><span class="name">Garimpo</span
+                ><span class="what">Baixa as mídias que você marcar num site</span><span class="tags">Python</span
+                ><span class="status breve">Em planejamento</span>
+              </summary>
+              <div class="proj-body">
+                <div>
+                  <p>
+                    Colar o link de uma página, ver tudo o que ela tem (imagens, PDFs, documentos e vídeos),
+                    marcar o que interessa e baixar a seleção num ZIP, com um catálogo em JSON e CSV de cada
+                    arquivo.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </li>
+          <li data-status="breve">
+            <details>
+              <summary>
+                <span class="num">04</span><span class="name">Sentinela</span
+                ><span class="what">Acha dados sensíveis expostos a partir de um link</span><span class="tags">Python</span
+                ><span class="status breve">Em planejamento</span>
+              </summary>
+              <div class="proj-body">
+                <div>
+                  <p>
+                    Enviar o link de um site próprio ou autorizado e receber um relatório dos dados pessoais
+                    expostos por engano, como CPF, e-mail e telefone, organizados por nível de risco.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </li>
+        </ol>
       </section>
       <section id="sobre" class="wrap block">
         <p class="kicker">02 &nbsp;/&nbsp; Sobre</p>
@@ -210,12 +258,12 @@
           <div>
             <h2>Minha trajetória</h2>
             <p>
-              Comecei como estagiário na GestãoDS, em Santa Maria, RS. Em agosto de 2026 fui efetivado como
-              assistente de migração de dados.
+              Trabalho com migração de dados: levo registros de um sistema para outro e confiro se tudo
+              chegou completo e consistente.
             </p>
             <p>
-              Estudo Ciência da Computação na UFN, com formatura prevista para 2027. Quero me aprofundar em
-              engenharia de dados, da ingestão à validação dos dados.
+              Estou na graduação em Ciência da Computação e quero me aprofundar em engenharia de dados, da
+              ingestão à validação dos dados.
             </p>
           </div>
           <dl>
@@ -243,7 +291,7 @@
     </main>
     <footer class="wrap">
       <div>
-        Yuri Alexander · Santa Maria, RS
+        Yuri Alexander
         <p class="credits">
           Texturas adaptadas de
           <a href="https://www.solarsystemscope.com/textures/">Solar System Scope</a> ·

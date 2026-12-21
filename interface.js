@@ -106,3 +106,17 @@ new MutationObserver(tune).observe(document.querySelector('.hero'), {
   attributes: true,
   attributeFilter: ['data-world'],
 });
+
+// Filtro da lista de projetos.
+const filters = document.querySelectorAll('.filters button');
+filters.forEach((btn) => {
+  btn.onclick = () => {
+    filters.forEach((b) => {
+      b.classList.toggle('on', b === btn);
+      b.setAttribute('aria-pressed', String(b === btn));
+    });
+    document.querySelectorAll('.projects li').forEach((li) => {
+      li.hidden = btn.dataset.filter !== 'todos' && li.dataset.status !== btn.dataset.filter;
+    });
+  };
+});
