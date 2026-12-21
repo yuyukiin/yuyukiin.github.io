@@ -3,51 +3,88 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#050505" />
-    <title>Editor de PDF — Yuri Alexander</title>
+    <meta name="theme-color" content="#f2ede3" />
+    <title>Editor de PDF · risque, reescreva, baixe</title>
     <meta
       name="description"
-      content="Edite o texto de um PDF direto no navegador. O arquivo não sai do seu computador."
+      content="Edite o texto de um PDF direto no navegador. Clique, reescreva e baixe. O arquivo não sai do seu computador."
     />
-    <link rel="icon" href="../assets/sinal.svg" />
+    <link rel="icon" href="assets/favicon.svg" />
+    <link rel="preload" href="assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       @font-face {
-        font-family: Space;
-        src: url(../assets/space-grotesk.woff2);
-        font-weight: 700;
+        font-family: Fraunces;
+        src: url(assets/fonts/fraunces-normal.woff2) format('woff2');
+        font-weight: 300 900;
         font-display: swap;
       }
       @font-face {
-        font-family: DM;
-        src: url(../assets/dm-sans.woff2);
+        font-family: Fraunces;
+        src: url(assets/fonts/fraunces-italic.woff2) format('woff2');
+        font-weight: 300 900;
+        font-style: italic;
         font-display: swap;
       }
       @font-face {
-        font-family: Mono;
-        src: url(../assets/dm-mono.woff2);
+        font-family: Instrument;
+        src: url(assets/fonts/instrument-sans-normal.woff2) format('woff2');
+        font-weight: 400 700;
         font-display: swap;
       }
+      @font-face {
+        font-family: JBMono;
+        src: url(assets/fonts/jetbrains-mono-normal.woff2) format('woff2');
+        font-weight: 400 800;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Caveat;
+        src: url(assets/fonts/caveat-normal.woff2) format('woff2');
+        font-weight: 400 700;
+        font-display: swap;
+      }
+
       :root {
-        color-scheme: dark;
-        --ink: #fff;
-        --muted: #bdbdbd;
-        --accent: #ffe16b;
-        --line: #ffffff24;
-        --dark: #050505;
-        --panel: #0e0e0e;
+        color-scheme: light;
+        --paper: #f2ede3;
+        --paper-2: #e8e0cf;
+        --ink: #1a1714;
+        --ink-2: #5d554b;
+        --red: #e0301e;
+        --blue: #2340d8;
+        --mat: #1d3a31;
+        --serif: Fraunces, Georgia, serif;
+        --sans: Instrument, system-ui, sans-serif;
+        --mono: JBMono, ui-monospace, monospace;
+        --hand: Caveat, 'Segoe Print', cursive;
       }
       * {
         box-sizing: border-box;
         min-width: 0;
       }
-      body {
-        margin: 0;
-        background: var(--dark);
-        color: var(--ink);
-        font: 17px/1.65 DM, sans-serif;
+      html {
+        background: var(--paper);
         overflow-x: clip;
       }
+      body {
+        margin: 0;
+        color: var(--ink);
+        font: 18px/1.6 var(--sans);
+        overflow-x: clip;
+      }
+      /* Grão de papel por cima de tudo */
+      body::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        pointer-events: none;
+        opacity: 0.32;
+        mix-blend-mode: multiply;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
       h1,
+      h2,
       p {
         margin: 0;
       }
@@ -60,391 +97,967 @@
       a {
         text-decoration: none;
       }
-      svg {
-        width: 20px;
-        height: 20px;
-        stroke: currentColor;
-        stroke-width: 1.7;
-        fill: none;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
       :focus-visible {
-        outline: 2px solid #fff;
+        outline: 3px solid var(--blue);
         outline-offset: 4px;
       }
       .wrap {
-        width: min(89%, 1240px);
+        width: min(90%, 1320px);
         margin-inline: auto;
       }
       .mono {
-        font: 400 13px/1.45 Mono, monospace;
+        font: 500 12px/1.4 var(--mono);
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        letter-spacing: 0.13em;
-        color: var(--accent);
-      }
-      .kicker {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-      }
-      .kicker:before {
-        content: '';
-        width: 38px;
-        height: 1px;
-        background: currentColor;
-        box-shadow: 0 0 9px color-mix(in srgb, var(--accent) 55%, transparent);
       }
 
-      /* Topo */
-      .top {
+      /* ============ Cabeçalho de prova ============ */
+      .slug {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        padding: 26px 0;
+        gap: 18px;
+        padding: 22px 0 14px;
+        border-bottom: 2px solid var(--ink);
       }
-      .back {
+      .slug .grow {
+        flex: 1;
+        height: 1px;
+        background: repeating-linear-gradient(90deg, var(--ink) 0 6px, transparent 6px 11px);
+        opacity: 0.5;
+      }
+      .slug a {
         display: inline-flex;
+        gap: 8px;
         align-items: center;
-        gap: 10px;
-        font: 700 15px Space, sans-serif;
-        letter-spacing: -0.02em;
-        color: var(--muted);
         transition: color 0.2s;
       }
-      .back:hover {
-        color: var(--accent);
+      .slug a:hover {
+        color: var(--red);
       }
-      .back svg {
-        transform: rotate(180deg);
+      .reg {
+        width: 22px;
+        height: 22px;
+        flex: none;
       }
 
-      /* Abertura */
-      #intro {
-        background:
-          radial-gradient(ellipse at 80% 120%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 60%),
-          url(../assets/estrelas.svg);
-        background-size: auto, 720px;
-        border-bottom: 1px solid var(--line);
-      }
+      /* ============ Abertura ============ */
       .hero {
+        position: relative;
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 7%;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: clamp(30px, 6vw, 110px);
         align-items: center;
-        padding: clamp(28px, 5vw, 80px) 0 clamp(48px, 7vw, 110px);
+        padding: clamp(40px, 6vw, 96px) 0 clamp(56px, 7vw, 120px);
+      }
+      .crop {
+        position: absolute;
+        width: 26px;
+        height: 26px;
+        border: 0 solid var(--ink);
+        opacity: 0.6;
+      }
+      .crop.tl {
+        top: 18px;
+        left: -34px;
+        border-width: 1px 0 0 1px;
+      }
+      .crop.br {
+        bottom: 26px;
+        right: -34px;
+        border-width: 0 1px 1px 0;
+      }
+      .eyebrow {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        color: var(--red);
+        margin-bottom: 26px;
+      }
+      .eyebrow i {
+        width: 46px;
+        height: 2px;
+        background: var(--red);
       }
       h1 {
-        font: 700 clamp(54px, 7vw, 116px) / 0.92 Space, sans-serif;
-        letter-spacing: -0.07em;
-        margin: 24px 0 26px -0.04em;
+        font: 900 clamp(64px, 9.4vw, 168px) / 0.86 var(--serif);
+        font-variation-settings:
+          'SOFT' 100,
+          'WONK' 1,
+          'opsz' 144;
+        letter-spacing: -0.045em;
+        margin-left: -0.05em;
       }
-      h1 span {
-        color: var(--accent);
+      h1 .ln {
+        position: relative;
+        display: block;
+        width: fit-content;
+      }
+      /* desalinhamento de impressão risográfica */
+      h1 .ln > span {
+        text-shadow:
+          0.035em 0.02em 0 color-mix(in srgb, var(--blue) 30%, transparent);
+      }
+      h1 em {
+        font-style: italic;
+        font-weight: 400;
+        font-variation-settings:
+          'SOFT' 0,
+          'WONK' 1,
+          'opsz' 144;
+      }
+      .strike {
+        position: absolute;
+        left: -4%;
+        top: 46%;
+        width: 108%;
+        height: 0.36em;
+        overflow: visible;
+        pointer-events: none;
+      }
+      .strike path,
+      .under path,
+      .caret path {
+        fill: none;
+        stroke: var(--red);
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .strike path {
+        stroke-width: 9;
+        stroke-dasharray: 1000;
+        stroke-dashoffset: 1000;
+        animation: draw 0.7s 0.5s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+      }
+      .caret {
+        position: absolute;
+        left: calc(100% - 0.02em);
+        bottom: 0.02em;
+        width: 0.5em;
+        height: 0.36em;
+        overflow: visible;
+      }
+      .caret path {
+        stroke-width: 7;
+        stroke-dasharray: 200;
+        stroke-dashoffset: 200;
+        animation: draw 0.35s 1.3s ease-out forwards;
+      }
+      .note-hand {
+        position: absolute;
+        left: calc(100% + 0.12em);
+        top: 0.02em;
+        font: 700 0.34em/1 var(--hand);
+        letter-spacing: 0;
+        color: var(--red);
+        transform: rotate(-5deg);
+        white-space: nowrap;
+        opacity: 0;
+        animation: appear 0.4s 1.6s ease-out forwards;
+      }
+      .under {
+        position: absolute;
+        left: -2%;
+        bottom: -0.16em;
+        width: 104%;
+        height: 0.24em;
+        overflow: visible;
+      }
+      .under path {
+        stroke-width: 6;
+        stroke-dasharray: 1200;
+        stroke-dashoffset: 1200;
+        animation: draw 0.9s 2s cubic-bezier(0.6, 0, 0.3, 1) forwards;
+      }
+      @keyframes draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes appear {
+        from {
+          opacity: 0;
+          transform: rotate(-5deg) translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: rotate(-5deg);
+        }
       }
       .lead {
-        color: #c9c9c9;
-        font-size: clamp(17px, 1.3vw, 20px);
-        max-width: 30em;
+        margin-top: clamp(30px, 3.4vw, 48px);
+        max-width: 34em;
+        font-size: clamp(18px, 1.35vw, 21px);
+        color: var(--ink-2);
         text-wrap: pretty;
       }
-      .tags {
-        margin-top: 26px;
-        letter-spacing: 0.04em;
+      .lead b {
+        color: var(--ink);
+        font-weight: 600;
+        background: linear-gradient(transparent 62%, color-mix(in srgb, var(--blue) 22%, transparent) 62%);
       }
+      .specs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 26px;
+        margin-top: 28px;
+        color: var(--ink-2);
+      }
+      .specs span::before {
+        content: '■ ';
+        color: var(--red);
+      }
+
+      /* ============ Pilha de papel / área de envio ============ */
       #drop {
+        position: relative;
+        display: block;
+        aspect-ratio: 0.77;
+        width: min(100%, 470px);
+        margin-inline: auto;
+        cursor: pointer;
+        isolation: isolate;
+      }
+      .sheet {
+        position: absolute;
+        inset: 0;
+        background: #fbf8f1;
+        border: 1px solid #00000014;
+        box-shadow:
+          0 1px 0 #ffffffaa inset,
+          0 18px 40px -18px #3a2c1a66;
+        transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+      }
+      .sheet.s3 {
+        transform: rotate(-7deg) translate(-14px, 10px);
+        background: var(--paper-2);
+      }
+      .sheet.s2 {
+        transform: rotate(4deg) translate(12px, 4px);
+        background: #f6f1e6;
+      }
+      .sheet.s1 {
+        padding: 11% 11% 0;
+        transform: rotate(-1deg);
+      }
+      #drop:hover .s1,
+      #drop.over .s1 {
+        transform: rotate(0.5deg) translateY(-12px);
+      }
+      #drop:hover .s2,
+      #drop.over .s2 {
+        transform: rotate(8deg) translate(30px, 8px);
+      }
+      #drop:hover .s3,
+      #drop.over .s3 {
+        transform: rotate(-11deg) translate(-34px, 14px);
+      }
+      .doc-title {
+        font: 800 clamp(22px, 2.2vw, 30px) / 1 var(--serif);
+        letter-spacing: -0.03em;
+        margin-bottom: 8%;
+      }
+      .doc-line {
+        position: relative;
+        display: block;
+        height: 0;
+        border-top: 7px solid #d8d0c0;
+        border-radius: 4px;
+        margin-bottom: 6.5%;
+      }
+      .doc-line.short {
+        width: 62%;
+      }
+      .doc-line.mid {
+        width: 80%;
+      }
+      .doc-fix {
+        position: relative;
+        margin: 9% 0 9%;
+        font: 500 clamp(14px, 1.25vw, 17px) / 1 var(--mono);
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .doc-fix s {
+        text-decoration: none;
+        background: linear-gradient(var(--red), var(--red)) 0 55% / 100% 3px no-repeat;
+      }
+      .doc-fix .fix {
+        position: absolute;
+        left: 38%;
+        top: -1.35em;
+        font: 700 1.55em/1 var(--hand);
+        color: var(--red);
+        transform: rotate(-4deg);
+      }
+      .stamp {
+        position: absolute;
+        right: 7%;
+        bottom: 9%;
         display: grid;
         place-items: center;
         text-align: center;
-        gap: 10px;
-        min-height: 340px;
-        padding: 32px;
-        border: 1px dashed #ffffff55;
-        border-radius: 20px;
-        background:
-          radial-gradient(ellipse at 50% 115%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
-          radial-gradient(#bababa18 0.85px, transparent 1px) 0 0 / 16px 16px,
-          var(--panel);
-        cursor: pointer;
-        transition: border-color 0.2s, transform 0.2s, background-color 0.2s;
+        padding: 14px 20px 12px;
+        border: 4px double var(--red);
+        border-radius: 10px;
+        color: var(--red);
+        transform: rotate(-9deg);
+        mix-blend-mode: multiply;
+        -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -2.2 1.75'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        transition:
+          transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+          color 0.2s,
+          border-color 0.2s;
       }
-      #drop:hover,
-      #drop.over {
-        border-color: var(--accent);
-        transform: translateY(-3px);
+      .stamp b {
+        font: 900 clamp(24px, 2.4vw, 34px) / 0.95 var(--serif);
+        letter-spacing: -0.02em;
+        text-transform: uppercase;
       }
-      #drop.over {
-        border-style: solid;
+      .stamp small {
+        margin-top: 6px;
+        font: 600 10px/1 var(--mono);
+        letter-spacing: 0.22em;
       }
-      #drop .icon {
-        width: 74px;
-        height: 74px;
-        color: var(--accent);
-        stroke-width: 1.4;
-        filter: drop-shadow(0 0 14px color-mix(in srgb, var(--accent) 45%, transparent));
+      #drop:hover .stamp {
+        transform: rotate(-4deg) scale(1.05);
       }
-      #drop strong {
-        font: 700 clamp(24px, 2.2vw, 32px) / 1.1 Space, sans-serif;
-        letter-spacing: -0.04em;
+      #drop.over .stamp {
+        color: var(--blue);
+        border-color: var(--blue);
+        transform: rotate(3deg) scale(1.12);
       }
-      #drop span {
-        color: var(--muted);
-        font-size: 15px;
+      .clip {
+        position: absolute;
+        top: -26px;
+        left: 22%;
+        width: 34px;
+        height: 82px;
+        z-index: 3;
+        transform: rotate(-4deg);
       }
-      #drop .mono {
-        margin-top: 8px;
-        color: #8d8d8d;
-        font-size: 11px;
+      .drop-hint {
+        margin-top: 26px;
+        text-align: center;
+        color: var(--ink-2);
       }
 
-      /* Como funciona */
-      .steps {
+      /* ============ Fita corrida ============ */
+      .ticker {
+        overflow: hidden;
+        background: var(--ink);
+        color: var(--paper);
+        border-block: 2px solid var(--ink);
+        transform: rotate(-1.2deg);
+        margin: 0 -2vw;
+        box-shadow: 0 10px 0 -4px var(--red);
+      }
+      .ticker div {
+        display: flex;
+        width: max-content;
+        animation: run 38s linear infinite;
+      }
+      .ticker span {
+        padding: 15px 0;
+        font: 600 15px/1 var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .ticker em {
+        font-style: normal;
+        color: var(--red);
+        margin: 0 22px;
+      }
+      @keyframes run {
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      /* ============ Legenda de revisão ============ */
+      .legend {
+        padding: clamp(80px, 9vw, 150px) 0 clamp(60px, 7vw, 110px);
+      }
+      .legend-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+        gap: 30px;
+        flex-wrap: wrap;
+        padding-bottom: 26px;
+        border-bottom: 2px solid var(--ink);
+      }
+      h2 {
+        font: 800 clamp(40px, 5vw, 84px) / 0.95 var(--serif);
+        font-variation-settings:
+          'SOFT' 100,
+          'opsz' 144;
+        letter-spacing: -0.04em;
+      }
+      h2 em {
+        font-weight: 300;
+        color: var(--red);
+      }
+      .legend-head p {
+        max-width: 25em;
+        color: var(--ink-2);
+      }
+      .marks {
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        border-bottom: 1px solid var(--line);
       }
-      .steps div {
-        padding: clamp(30px, 4vw, 56px) clamp(0px, 2vw, 32px) clamp(30px, 4vw, 56px) 0;
+      .mark {
+        position: relative;
+        padding: 40px clamp(18px, 2.5vw, 40px) 46px 0;
+        border-bottom: 1px solid #1a171433;
       }
-      .steps div + div {
-        border-left: 1px solid var(--line);
-        padding-left: clamp(20px, 2.5vw, 40px);
+      .mark + .mark {
+        padding-left: clamp(18px, 2.5vw, 40px);
+        border-left: 1px solid #1a171433;
       }
-      .steps b {
-        display: block;
-        font: 700 clamp(22px, 1.9vw, 30px) / 1.1 Space, sans-serif;
-        letter-spacing: -0.04em;
-        margin: 14px 0 10px;
+      .mark .sym {
+        display: grid;
+        place-items: center;
+        width: 76px;
+        height: 76px;
+        margin-bottom: 26px;
+        border-radius: 50%;
+        border: 2px solid var(--red);
+        color: var(--red);
+        font: 400 44px/1 var(--serif);
+        transform: rotate(-6deg);
+        transition: transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
       }
-      .steps p {
-        color: var(--muted);
-        font-size: 16px;
-        max-width: 32ch;
+      .mark:hover .sym {
+        transform: rotate(6deg) scale(1.08);
       }
-      .note {
-        color: #8f8f8f;
-        font-size: 14px;
-        padding: 26px 0 60px;
-        max-width: 80ch;
+      .mark .sym svg {
+        width: 40px;
+        height: 40px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 3.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .mark .num {
+        color: var(--ink-2);
+      }
+      .mark h3 {
+        margin: 10px 0 10px;
+        font: 700 clamp(26px, 2.2vw, 34px) / 1.05 var(--serif);
+        letter-spacing: -0.03em;
+      }
+      .mark p {
+        color: var(--ink-2);
+        max-width: 30ch;
+      }
+      kbd {
+        display: inline-block;
+        padding: 0 6px;
+        font: 600 0.8em/1.5 var(--mono);
+        border: 1.5px solid var(--ink);
+        border-radius: 4px;
+        box-shadow: 0 2px 0 var(--ink);
+        background: #fbf8f1;
+        color: var(--ink);
       }
 
-      /* Editor */
+      /* ============ Rodapé ============ */
+      footer {
+        border-top: 2px solid var(--ink);
+        padding: 32px 0 60px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 30px;
+        color: var(--ink-2);
+        font-size: 15px;
+      }
+      footer ol {
+        margin: 0;
+        padding-left: 1.2em;
+        max-width: 70ch;
+      }
+      footer li::marker {
+        content: '* ';
+        color: var(--red);
+        font-family: var(--mono);
+      }
+      footer .colophon {
+        text-align: right;
+      }
+      footer a {
+        border-bottom: 1px solid currentColor;
+      }
+      footer a:hover {
+        color: var(--red);
+      }
+
+      /* ============ Mesa de trabalho (modo de edição) ============ */
+      #desk {
+        display: none;
+        min-height: 100vh;
+        background:
+          linear-gradient(#ffffff16 1px, transparent 1px) 0 0 / 100px 100px,
+          linear-gradient(90deg, #ffffff16 1px, transparent 1px) 0 0 / 100px 100px,
+          linear-gradient(#ffffff09 1px, transparent 1px) 0 0 / 20px 20px,
+          linear-gradient(90deg, #ffffff09 1px, transparent 1px) 0 0 / 20px 20px,
+          radial-gradient(ellipse at 50% 0%, #2a5246, var(--mat) 70%);
+        background-attachment: fixed;
+      }
+      body.editing #desk {
+        display: block;
+      }
+      body.editing #cover {
+        display: none;
+      }
+      body.editing::after {
+        opacity: 0.18;
+      }
       #bar {
         position: sticky;
         top: 0;
-        z-index: 5;
-        display: none;
-        background: #050505e6;
-        backdrop-filter: blur(10px);
-        border-bottom: 1px solid var(--line);
+        z-index: 20;
+        background: var(--paper);
+        border-bottom: 2px solid var(--ink);
+        box-shadow: 0 6px 0 -2px var(--red);
       }
       #bar .wrap {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
         align-items: center;
+        gap: 12px 14px;
         padding: 12px 0;
       }
+      .file {
+        flex: 1 1 220px;
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        overflow: hidden;
+      }
+      .file .mono {
+        color: var(--red);
+        flex: none;
+      }
       #fname {
-        flex: 1 1 200px;
-        font: 700 17px Space, sans-serif;
-        letter-spacing: -0.03em;
+        font: italic 500 21px/1.2 var(--serif);
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
       #count {
-        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px 5px;
+        border: 2px solid var(--red);
+        border-radius: 6px;
+        color: var(--red);
+        transform: rotate(-3deg);
+      }
+      #count b {
+        font: 900 20px/1 var(--serif);
       }
       button {
-        font: 700 15px Space, sans-serif;
-        letter-spacing: -0.02em;
+        font: 700 14px/1 var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
         min-height: 44px;
-        padding: 0 20px;
-        border-radius: 99px;
-        border: 1px solid #ffffff40;
-        background: #15151545;
+        padding: 0 18px;
+        border: 2px solid var(--ink);
+        border-radius: 6px;
+        background: #fbf8f1;
+        color: var(--ink);
+        box-shadow: 3px 3px 0 var(--ink);
         cursor: pointer;
-        transition: background 0.2s, border-color 0.2s, transform 0.2s, color 0.2s;
+        transition:
+          transform 0.12s,
+          box-shadow 0.12s,
+          background 0.2s;
       }
       button:hover:not(:disabled) {
-        border-color: var(--accent);
-        background: #ffffff15;
-        transform: translateY(-2px);
+        transform: translate(-1px, -1px);
+        box-shadow: 4px 4px 0 var(--ink);
+      }
+      button:active:not(:disabled) {
+        transform: translate(3px, 3px);
+        box-shadow: 0 0 0 var(--ink);
       }
       button.pri {
-        background: var(--accent);
-        border-color: transparent;
-        color: #090909;
-        box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 20%, transparent);
-      }
-      button.pri:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--accent), #fff 32%);
+        background: var(--red);
+        color: #fff8ef;
       }
       button:disabled {
         opacity: 0.4;
         cursor: default;
+        box-shadow: 1px 1px 0 var(--ink);
       }
       #msg {
-        min-height: 24px;
-        margin: 18px auto 0;
-        color: var(--muted);
-        font-size: 15px;
+        width: fit-content;
+        max-width: min(90%, 720px);
+        margin: 26px auto 0;
+        padding: 10px 16px;
+        font: 500 14px/1.45 var(--mono);
+        color: var(--paper);
+        background: #0000003d;
+        border: 1px dashed #ffffff40;
+        border-radius: 6px;
+        text-align: center;
+      }
+      #msg:empty {
+        display: none;
       }
       #msg.err {
-        color: #ff8a73;
+        color: #ffd3cc;
+        border-color: #ff8a7a;
       }
       #pages {
         display: grid;
         justify-items: center;
-        gap: 40px;
-        padding: 30px 16px 90px;
+        gap: 64px;
+        padding: 56px 16px 120px;
       }
       .pg {
         position: relative;
         background: #fff;
-        box-shadow: 0 0 0 1px #ffffff1c, 0 20px 60px #000c;
+        box-shadow:
+          0 1px 2px #0005,
+          0 30px 60px -20px #000a,
+          14px 18px 0 -6px #00000026;
       }
       .pg canvas {
         display: block;
       }
-      .pg .n {
+      .pg .tape {
         position: absolute;
-        left: 0;
-        top: -26px;
-        font: 400 11px Mono, monospace;
-        letter-spacing: 0.13em;
+        top: -16px;
+        left: 50%;
+        z-index: 4;
+        padding: 6px 22px;
+        transform: translateX(-50%) rotate(-2deg);
+        background: #f3e6a8cc;
+        box-shadow: 0 1px 3px #0003;
+        color: #4a4027;
+        font: 600 11px/1 var(--mono);
+        letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: #8d8d8d;
+        clip-path: polygon(2% 0, 98% 6%, 100% 100%, 0 94%);
       }
       .t {
         position: absolute;
         color: transparent;
         white-space: pre;
         cursor: text;
-        border-radius: 2px;
         line-height: 1;
         outline: 1px solid transparent;
         transform-origin: 0 0;
+        transition:
+          background 0.15s,
+          box-shadow 0.15s;
       }
       .t:hover {
-        outline-color: #e0b800;
-        background: #ffe16b33;
+        background: color-mix(in srgb, var(--blue) 14%, transparent);
+        box-shadow: 0 2px 0 var(--blue);
       }
       .t.ed {
-        outline: 1px dashed #c9a400;
+        box-shadow: 0 2px 0 var(--red);
+      }
+      .t.ed::after {
+        content: '✎';
+        position: absolute;
+        left: -1.35em;
+        top: 50%;
+        transform: translateY(-50%);
+        font: 700 max(14px, 0.85em) / 1 var(--sans);
+        color: var(--red);
       }
       .t.on {
-        outline: 2px solid #e0b800;
+        outline: 2px solid var(--red);
+        outline-offset: 2px;
+        box-shadow: none;
         z-index: 3;
       }
-      body.editing #intro,
-      body.editing .steps,
-      body.editing .wrap:has(> .note) {
-        display: none;
-      }
-      body.editing #bar {
-        display: block;
+      .t.on::after {
+        content: none;
       }
 
-      @media (max-width: 860px) {
-        .hero,
-        .steps {
+      /* carimbo final */
+      #seal {
+        position: fixed;
+        inset: 0;
+        z-index: 40;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+      }
+      #seal div {
+        padding: 22px 44px 16px;
+        border: 8px double var(--red);
+        border-radius: 18px;
+        color: var(--red);
+        text-align: center;
+        background: #fbf8f1e0;
+        opacity: 0;
+      }
+      #seal b {
+        display: block;
+        font: 900 clamp(54px, 9vw, 120px) / 0.9 var(--serif);
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+      }
+      #seal small {
+        font: 600 13px/1 var(--mono);
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+      }
+      #seal.go div {
+        animation: slam 1.9s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+      }
+      @keyframes slam {
+        0% {
+          opacity: 0;
+          transform: scale(2.4) rotate(-22deg);
+        }
+        14% {
+          opacity: 1;
+          transform: scale(0.96) rotate(-8deg);
+        }
+        20%,
+        78% {
+          opacity: 1;
+          transform: scale(1) rotate(-8deg);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(1) rotate(-8deg);
+        }
+      }
+
+      /* ============ Responsivo ============ */
+      @media (max-width: 900px) {
+        .hero {
           grid-template-columns: 1fr;
         }
-        .steps div,
-        .steps div + div {
-          border-left: 0;
-          padding: 28px 0;
-        }
-        .steps div + div {
-          border-top: 1px solid var(--line);
-        }
         #drop {
-          min-height: 260px;
-          margin-top: 34px;
+          width: min(86%, 400px);
+          margin-top: 26px;
         }
-        .hero {
-          display: block;
-          padding-bottom: 56px;
+        .marks {
+          grid-template-columns: 1fr;
+        }
+        .mark,
+        .mark + .mark {
+          padding: 34px 0 38px;
+          border-left: 0;
+        }
+        .crop {
+          display: none;
+        }
+        footer {
+          grid-template-columns: 1fr;
+        }
+        footer .colophon {
+          text-align: left;
+        }
+        .slug .hide-sm {
+          display: none;
+        }
+      }
+      @media (max-width: 600px) {
+        #bar .wrap {
+          gap: 10px 8px;
+        }
+        .file {
+          flex-basis: 100%;
+        }
+        #count {
+          padding: 4px 8px;
+        }
+        button {
+          min-height: 40px;
+          padding: 0 11px;
+          font-size: 12px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        * {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.001s !important;
+          animation-delay: 0s !important;
           transition: none !important;
+        }
+        .ticker div {
+          animation: none;
         }
       }
     </style>
   </head>
   <body>
-    <section id="intro">
-      <div class="wrap">
-        <nav class="top">
-          <a class="back" href="../#projetos"
-            ><svg viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8" /></svg>Voltar ao portfólio</a
-          >
-          <span class="mono">Projeto · No ar</span>
-        </nav>
-        <div class="hero">
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="reg" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="6.5" fill="none" stroke="currentColor" stroke-width="1.3" />
+        <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+        <path d="M12 0v24M0 12h24" stroke="currentColor" stroke-width="1.3" />
+      </symbol>
+    </svg>
+
+    <div id="cover">
+      <header class="wrap slug">
+        <svg class="reg" aria-hidden="true"><use href="#reg" /></svg>
+        <span class="mono">Editor de PDF</span>
+        <span class="mono hide-sm" style="color: var(--ink-2)">Prova nº 01 · Santa Maria, RS</span>
+        <span class="grow" aria-hidden="true"></span>
+        <a class="mono" href="https://yuyukiin.github.io/#projetos">← Portfólio</a>
+      </header>
+
+      <main>
+        <section class="wrap hero">
+          <span class="crop tl" aria-hidden="true"></span>
+          <span class="crop br" aria-hidden="true"></span>
           <div>
-            <p class="mono kicker">Ferramenta · Navegador</p>
-            <h1>Editor<br />de PDF<span>.</span></h1>
+            <p class="eyebrow mono"><i></i>Editor de PDF no navegador</p>
+            <h1 aria-label="Risque, reescreva, baixe.">
+              <span class="ln" aria-hidden="true"
+                ><span>Risque,</span
+                ><svg class="strike" viewBox="0 0 400 40" preserveAspectRatio="none">
+                  <path d="M4 26C80 18 170 22 240 17s110-2 152-7" /></svg
+              ></span>
+              <span class="ln" aria-hidden="true"
+                ><span><em>re</em>escreva,</span><span class="note-hand">do seu jeito</span
+                ><svg class="caret" viewBox="0 0 40 30"><path d="M4 28 20 4l16 24" /></svg
+              ></span>
+              <span class="ln" aria-hidden="true"
+                ><span>baixe.</span
+                ><svg class="under" viewBox="0 0 400 30" preserveAspectRatio="none">
+                  <path d="M6 12c90-6 230-8 388-2M30 24c110-5 220-6 330-3" /></svg
+              ></span>
+            </h1>
             <p class="lead">
-              Corrigiu um nome, uma data ou um valor no último minuto? Abra o PDF, clique no trecho, escreva
-              por cima e baixe a versão nova. Sem cadastro e sem enviar o arquivo para servidor nenhum.
+              Abra um PDF, clique em qualquer trecho e escreva por cima: um nome, uma data, um valor. O editor
+              cobre o texto antigo, imita a fonte e entrega o arquivo novo.
+              <b>Tudo acontece no seu navegador.</b>
             </p>
-            <p class="mono tags">JavaScript &nbsp;/&nbsp; PDF.js &nbsp;/&nbsp; pdf-lib</p>
+            <p class="specs mono"><span>Sem cadastro</span><span>Sem upload</span><span>Grátis</span></p>
           </div>
-          <label id="drop" tabindex="0">
-            <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
-              <path d="M16 6h22l12 12v40H16z" />
-              <path d="M38 6v12h12" />
-              <path d="M33 48V28m-8 8 8-8 8 8" />
-            </svg>
-            <strong>Solte o PDF aqui</strong>
-            <span>ou clique para escolher um arquivo</span>
-            <p class="mono">Processado só no seu navegador</p>
-            <input id="file" type="file" accept="application/pdf,.pdf" hidden />
-          </label>
+
+          <div>
+            <label id="drop" tabindex="0" aria-label="Escolher um PDF para editar">
+              <svg class="clip" viewBox="0 0 34 82" aria-hidden="true">
+                <path
+                  d="M10 70V14a7 7 0 0 1 14 0v52a11 11 0 0 1-22 0V20"
+                  fill="none"
+                  stroke="#8a8f96"
+                  stroke-width="3.4"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span class="sheet s3" aria-hidden="true"></span>
+              <span class="sheet s2" aria-hidden="true"></span>
+              <span class="sheet s1" aria-hidden="true">
+                <span class="doc-title" style="display: block">Declaração</span>
+                <span class="doc-line"></span>
+                <span class="doc-line mid"></span>
+                <span class="doc-fix" style="display: block"
+                  ><s>12 de março de 2026</s><span class="fix">21 de dezembro</span></span
+                >
+                <span class="doc-line"></span>
+                <span class="doc-line short"></span>
+                <span class="doc-line mid"></span>
+              </span>
+              <span class="stamp"><b>Solte<br />o PDF</b><small>aqui</small></span>
+              <input id="file" type="file" accept="application/pdf,.pdf" hidden />
+            </label>
+            <p class="drop-hint mono">Arraste o arquivo ou clique na pilha</p>
+          </div>
+        </section>
+
+        <div class="ticker" aria-hidden="true">
+          <div>
+            <span
+              >Nenhum arquivo é enviado<em>✦</em>Funciona offline depois de aberto<em>✦</em>Clique, reescreva,
+              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Desfazer ilimitado<em>✦</em></span
+            ><span
+              >Nenhum arquivo é enviado<em>✦</em>Funciona offline depois de aberto<em>✦</em>Clique, reescreva,
+              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Desfazer ilimitado<em>✦</em></span
+            >
+          </div>
+        </div>
+
+        <section class="wrap legend" aria-labelledby="como">
+          <div class="legend-head">
+            <h2 id="como">Legenda <em>de revisão</em></h2>
+            <p>Três marcas, como na revisão de provas de uma gráfica. Só que a caneta é o seu mouse.</p>
+          </div>
+          <div class="marks">
+            <article class="mark">
+              <span class="sym" aria-hidden="true"
+                ><svg viewBox="0 0 40 40"><path d="M20 32V8m-9 9 9-9 9 9" /></svg
+              ></span>
+              <p class="mono num">01 · Envie</p>
+              <h3>Abra o arquivo</h3>
+              <p>Arraste o PDF para a pilha de papel ou clique nela. Precisa ter texto selecionável.</p>
+            </article>
+            <article class="mark">
+              <span class="sym" aria-hidden="true"
+                ><svg viewBox="0 0 40 40"><path d="M6 22c9-3 19-3 28-4M14 34l6-10 6 10" /></svg
+              ></span>
+              <p class="mono num">02 · Corrija</p>
+              <h3>Risque e reescreva</h3>
+              <p>
+                Clique no trecho e digite. <kbd>Enter</kbd> confirma, <kbd>Esc</kbd> cancela e o botão
+                Desfazer volta quantas vezes precisar.
+              </p>
+            </article>
+            <article class="mark">
+              <span class="sym" aria-hidden="true"
+                ><svg viewBox="0 0 40 40"><path d="m8 21 8 8 16-18" /></svg
+              ></span>
+              <p class="mono num">03 · Aprove</p>
+              <h3>Baixe a versão nova</h3>
+              <p>O texto antigo é coberto com a cor do fundo e o novo entra na fonte mais parecida.</p>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="wrap">
+        <ol>
+          <li>PDFs escaneados são imagens e não têm texto para editar.</li>
+          <li>
+            O texto antigo fica coberto, não apagado: quem copiar o texto do arquivo ainda pode encontrar o
+            original.
+          </li>
+          <li>A fonte nova é Helvetica, Times ou Courier, escolhida pela mais próxima da original.</li>
+        </ol>
+        <p class="colophon">
+          Composto em Fraunces e JetBrains Mono.<br />
+          Feito por <a href="https://yuyukiin.github.io/">Yuri Alexander</a> ·
+          <a href="https://github.com/yuyukiin/editor-pdf">código</a>
+        </p>
+      </footer>
+    </div>
+
+    <div id="desk">
+      <div id="bar">
+        <div class="wrap">
+          <div class="file">
+            <span class="mono">Em revisão</span>
+            <span id="fname"></span>
+          </div>
+          <span id="count" class="mono"><b>0</b> correções</span>
+          <button id="undo" disabled>Desfazer</button>
+          <button id="other">Outro PDF</button>
+          <button id="save" class="pri" disabled>Baixar PDF</button>
         </div>
       </div>
-    </section>
-
-    <section class="steps wrap" aria-label="Como funciona">
-      <div>
-        <p class="mono">01 · Envie</p>
-        <b>Abra o arquivo</b>
-        <p>Arraste o PDF ou clique na área acima. Funciona com qualquer PDF que tenha texto selecionável.</p>
-      </div>
-      <div>
-        <p class="mono">02 · Edite</p>
-        <b>Clique e reescreva</b>
-        <p>Passe o mouse para ver os trechos editáveis. Enter confirma, Esc cancela e dá para desfazer.</p>
-      </div>
-      <div>
-        <p class="mono">03 · Baixe</p>
-        <b>Leve a versão nova</b>
-        <p>O texto antigo é coberto com a cor do fundo e o novo entra numa fonte parecida com a original.</p>
-      </div>
-    </section>
-    <div class="wrap">
-      <p class="note">
-        Limites: PDFs escaneados são imagens e não têm texto para editar. A fonte nova é escolhida entre
-        Helvetica, Times e Courier, pela que mais se parece com a original.
-      </p>
+      <div id="msg" role="status"></div>
+      <div id="pages"></div>
     </div>
 
-    <div id="bar">
-      <div class="wrap">
-        <span id="fname"></span>
-        <span id="count" class="mono">0 edições</span>
-        <button id="undo" disabled>Desfazer</button>
-        <button id="other">Outro PDF</button>
-        <button id="save" class="pri" disabled>Baixar PDF</button>
-      </div>
-    </div>
-    <div id="msg" class="wrap" role="status">Preparando o editor…</div>
-    <div id="pages"></div>
+    <div id="seal" aria-hidden="true"><div><b>Aprovado</b><small>PDF baixado</small></div></div>
 
     <script src="vendor/pdf.min.js"></script>
     <script src="vendor/pdf-lib.min.js"></script>
@@ -454,7 +1067,8 @@
         const msg = $('#msg'),
           pagesEl = $('#pages'),
           fileIn = $('#file'),
-          drop = $('#drop');
+          drop = $('#drop'),
+          seal = $('#seal');
         let bytes = null,
           name = 'documento.pdf',
           blocks = [],
@@ -463,13 +1077,10 @@
 
         const say = (t, err) => {
           msg.textContent = t;
-          msg.className = 'wrap' + (err ? ' err' : '');
+          msg.className = err ? 'err' : '';
         };
         const libsOk = () => window.pdfjsLib && window.PDFLib;
-        if (libsOk()) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
-          say('');
-        } else say('O editor não carregou direito. Recarregue a página.', true);
+        if (libsOk()) pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
 
         drop.addEventListener('keydown', (e) => {
           if (e.key === 'Enter' || e.key === ' ') {
@@ -493,6 +1104,13 @@
           const f = e.dataTransfer.files[0];
           if (f) open(f);
         });
+        // Soltar o arquivo em qualquer lugar da mesa também funciona.
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        document.addEventListener('drop', (e) => {
+          e.preventDefault();
+          const f = e.dataTransfer?.files[0];
+          if (f && !drop.contains(e.target)) open(f);
+        });
         fileIn.addEventListener('change', () => {
           const f = fileIn.files[0];
           if (f) open(f);
@@ -503,11 +1121,16 @@
         $('#save').addEventListener('click', save);
 
         async function open(f) {
-          if (!libsOk()) return;
-          if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
-            say('Esse arquivo não é um PDF. Escolha um arquivo .pdf.', true);
+          if (!libsOk()) {
+            alertCover('O editor não carregou direito. Recarregue a página.');
             return;
           }
+          if (!/\.pdf$/i.test(f.name) && f.type !== 'application/pdf') {
+            alertCover('Esse arquivo não é um PDF. Escolha um arquivo .pdf.');
+            return;
+          }
+          document.body.classList.add('editing');
+          window.scrollTo(0, 0);
           say('Abrindo ' + f.name + '…');
           try {
             bytes = new Uint8Array(await f.arrayBuffer());
@@ -516,18 +1139,16 @@
             blocks = [];
             history = [];
             pagesEl.textContent = '';
-            document.body.classList.add('editing');
             $('#fname').textContent = name;
-            window.scrollTo(0, 0);
-            const avail = Math.min(pagesEl.clientWidth - 32, 1100);
+            const avail = Math.min(pagesEl.clientWidth - 64, 1000);
             for (let p = 1; p <= doc.numPages; p++) {
-              say(`Desenhando a página ${p} de ${doc.numPages}…`);
+              say(`Montando a folha ${p} de ${doc.numPages}…`);
               await renderPage(doc, p, avail);
             }
             const n = blocks.length;
             say(
               n
-                ? `Pronto: ${doc.numPages} ${doc.numPages === 1 ? 'página' : 'páginas'} e ${n} trechos editáveis. Clique em qualquer texto para começar.`
+                ? `${doc.numPages} ${doc.numPages === 1 ? 'folha' : 'folhas'} na mesa, ${n} trechos editáveis. Clique em qualquer texto para corrigir.`
                 : 'Este PDF não tem texto para editar. Provavelmente é uma imagem escaneada.',
               !n,
             );
@@ -536,6 +1157,12 @@
             console.error(err);
             say('Não deu para abrir este PDF: ' + (err.message || err), true);
           }
+        }
+
+        function alertCover(t) {
+          const hint = $('.drop-hint');
+          hint.textContent = t;
+          hint.style.color = 'var(--red)';
         }
 
         async function renderPage(doc, p, avail) {
@@ -548,15 +1175,15 @@
           wrap.className = 'pg';
           wrap.style.width = vp.width + 'px';
           wrap.style.height = vp.height + 'px';
-          const lbl = document.createElement('span');
-          lbl.className = 'n';
-          lbl.textContent = 'Página ' + String(p).padStart(2, '0');
+          const tape = document.createElement('span');
+          tape.className = 'tape';
+          tape.textContent = 'Folha ' + String(p).padStart(2, '0') + ' / ' + String(doc.numPages).padStart(2, '0');
           const cv = document.createElement('canvas');
           cv.width = Math.floor(vp.width * dpr);
           cv.height = Math.floor(vp.height * dpr);
           cv.style.width = vp.width + 'px';
           cv.style.height = vp.height + 'px';
-          wrap.append(lbl, cv);
+          wrap.append(tape, cv);
           pagesEl.append(wrap);
           const ctx = cv.getContext('2d', { willReadFrequently: true });
           await page.render({
@@ -581,6 +1208,7 @@
           }
         }
 
+        // Junta os pedaços de texto que o PDF quebra numa mesma linha.
         function mergeItems(items) {
           const out = [];
           let cur = null;
@@ -621,6 +1249,7 @@
           return 'sans';
         }
 
+        // Amostra os pixels do trecho: a cor mais comum é o fundo, a mais escura é o texto.
         function sampleColors(b, ctx, dpr) {
           const vp = b.vp;
           const [x0, y0] = vp.convertToViewportPoint(b.x, b.y + b.size * 0.8);
@@ -689,9 +1318,8 @@
             fontWeight: b.bold ? '700' : '400',
             fontStyle: b.italic ? 'italic' : 'normal',
           });
-          el.title = 'Clique para editar';
+          el.title = 'Clique para corrigir';
           b.el = el;
-          b.id = blocks.length;
           blocks.push(b);
           wrap.append(el);
           fit(b);
@@ -777,7 +1405,7 @@
 
         function refresh() {
           const n = blocks.filter((b) => b.text !== b.orig).length;
-          $('#count').textContent = n === 1 ? '1 edição' : n + ' edições';
+          $('#count').innerHTML = `<b>${n}</b> ${n === 1 ? 'correção' : 'correções'}`;
           $('#undo').disabled = !history.length;
           $('#save').disabled = !bytes || busy;
         }
@@ -788,6 +1416,7 @@
           mono: ['Courier', 'CourierBold', 'CourierOblique', 'CourierBoldOblique'],
         };
 
+        // As fontes padrão do PDF não têm todos os caracteres: o que faltar vira "?".
         function safeText(font, t) {
           let out = '';
           for (const ch of t) {
@@ -830,7 +1459,7 @@
           if (busy || !bytes) return;
           busy = true;
           refresh();
-          say('Montando o PDF editado…');
+          say('Passando a limpo…');
           const fn = name.replace(/\.pdf$/i, '') + '-editado.pdf';
           try {
             const out = await build();
@@ -843,6 +1472,9 @@
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 60000);
             say('Download iniciado: ' + fn);
+            seal.classList.remove('go');
+            void seal.offsetWidth;
+            seal.classList.add('go');
           } catch (err) {
             console.error(err);
             say('Não deu para gerar o PDF: ' + (err.message || err), true);

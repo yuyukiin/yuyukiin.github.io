@@ -20,4 +20,4 @@ Os tamanhos, as posições, as luas, os anéis e as velocidades são escolhas vi
 
 ## Editor de PDF
 
-`editor-pdf/` publica o [Editor de PDF](https://yuyukiin.github.io/editor-pdf/). O código-fonte fica no repositório próprio `yuyukiin/editor-pdf`; esta pasta é a cópia servida pelo Pages, com PDF.js e pdf-lib em `editor-pdf/vendor/`.
+`editor-pdf/` publica o [Editor de PDF](https://yuyukiin.github.io/editor-pdf/). O código-fonte fica no repositório próprio `yuyukiin/editor-pdf`; esta pasta é a cópia servida pelo Pages, com PDF.js e pdf-lib em `editor-pdf/vendor/` e as fontes em `editor-pdf/assets/`.
