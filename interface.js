@@ -1,7 +1,9 @@
 const menu = document.querySelector('#menu');
 const header = document.querySelector('header');
+const nav = document.querySelector('#nav');
 function toggleNav(open) {
   menu.setAttribute('aria-expanded', String(open));
+  if (open) nav.querySelector('a').focus();
 }
 menu.onclick = () => toggleNav(menu.getAttribute('aria-expanded') !== 'true');
 document.addEventListener('click', (event) => {
@@ -39,8 +41,12 @@ column.onchange = () => {
 infer.onclick = () => {
   evidence.hidden = !evidence.hidden;
   infer.setAttribute('aria-expanded', String(!evidence.hidden));
+  if (evidence.hidden) schema.classList.remove('conflict');
   infer.firstChild.textContent = evidence.hidden ? 'Inferir relação ' : 'Ocultar análise ';
-  if (!evidence.hidden) compareFields();
+  if (!evidence.hidden) {
+    compareFields();
+    evidence.scrollIntoView({ block: 'nearest' });
+  }
 };
 
 // O áudio é sintetizado localmente, apenas depois do primeiro clique.
@@ -108,7 +114,9 @@ new MutationObserver(tune).observe(document.querySelector('.hero'), {
 });
 
 // Filtro dos projetos. Botões sem nenhum projeto ficam escondidos.
-const filters = document.querySelectorAll('.filters button');
+const filterGroup = document.querySelector('.filters');
+const filters = filterGroup.querySelectorAll('button');
+filterGroup.hidden = false;
 const cards = document.querySelectorAll('.cards .card');
 filters.forEach((btn) => {
   const f = btn.dataset.filter;
@@ -118,7 +126,6 @@ filters.forEach((btn) => {
       b.classList.toggle('on', b === btn);
       b.setAttribute('aria-pressed', String(b === btn));
     });
-    document.querySelector('#migracao').hidden = f !== 'todos' && f !== 'ar';
     cards.forEach((c) => {
       c.hidden = f !== 'todos' && c.dataset.status !== f;
     });
@@ -133,16 +140,22 @@ demo.addEventListener('click', (e) => {
   if (e.target === demo) demo.close();
 });
 
-// Links do perfil abrem diretamente a simulação, inclusive ao navegar pelo histórico.
+// Um link direto do perfil abre a simulação sobre a área de projetos.
+const demoTrigger = document.querySelector('[data-open="demo"]');
 function followProject() {
-  if (location.hash === '#demo' && !demo.open) demo.showModal();
-  if (location.hash === '#migracao') {
-    if (document.querySelector('#migracao').hidden) filters[0].click();
-    document.querySelector('#migracao').scrollIntoView({ behavior: 'instant' });
+  if (location.hash !== '#demo') {
+    if (demo.open) demo.close();
+    return;
   }
+  if (demoTrigger.closest('article').hidden) filters[0].click();
+  demoTrigger.scrollIntoView({ behavior: 'instant', block: 'center' });
+  if (!demo.open) demo.showModal();
 }
 demo.addEventListener('close', () => {
-  if (location.hash === '#demo') history.replaceState(null, '', '#projetos');
+  if (location.hash === '#demo') {
+    history.replaceState(null, '', '#projetos');
+    demoTrigger.focus({ preventScroll: true });
+  }
 });
 window.addEventListener('hashchange', followProject);
 followProject();

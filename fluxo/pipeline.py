@@ -120,6 +120,10 @@ def export(db, period, out):
                 WHERE uf=? AND mes BETWEEN ? AND ? ORDER BY ibge, mes""", (uf, *bounds)):
             series.setdefault(code, []).append(values)
         save(uf, {"meses": period, "series": series})
+        if uf == "RS":
+            # Só os recebimentos de Santa Maria são necessários na página inicial.
+            receipts = [[r[0] + r[4], r[1] + r[5]] for r in series[4316907]]
+            save("santa-maria", {"ibge": 4316907, "meses": period, "recebidos": receipts})
     save("indice", dict(meses=period, cidades=cities, totais=totals, ufs=UFS))
 
 

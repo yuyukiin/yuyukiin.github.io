@@ -4,22 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#050505" />
-    <title>Yuri Alexander — Migração de dados e ETL</title>
+    <title>Yuri Alexander — Migração e análise de dados</title>
     <meta
       name="description"
-      content="Portfólio de Yuri Alexander. Migração de dados, ETL em Python e SQL e pesquisa sobre bancos legados."
+      content="Migração e análise de dados com Python e SQL. Conheça o Fluxo, painel do Pix por município, e o Schema Inspector, pesquisa sobre bancos legados."
     />
-    <meta property="og:title" content="Yuri Alexander — Migração de dados e ETL" />
-    <meta property="og:image" content="https://yuyukiin.github.io/assets/saturn.webp" />
+    <meta property="og:title" content="Yuri Alexander — Migração e análise de dados" />
+    <meta
+      property="og:description"
+      content="Explore o Pix em 5.571 municípios e conheça meus projetos de migração e análise de dados."
+    />
+    <meta property="og:image" content="https://yuyukiin.github.io/assets/portfolio.jpg" />
+    <meta
+      property="og:image:alt"
+      content="Yuri Alexander · Migração e análise de dados, com Saturno ao fundo"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://yuyukiin.github.io/" />
+    <link rel="preload" href="assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:url" content="https://yuyukiin.github.io/" />
     <meta property="og:type" content="website" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="icon" sizes="32x32" type="image/png" href="assets/favicon-32.png" />
     <link rel="icon" href="assets/sinal.svg?v=3" type="image/svg+xml" />
-    <link rel="stylesheet" href="estilo.css?v=20261222a" />
+    <link rel="stylesheet" href="estilo.css?v=20261222b" />
     <script src="orbita.js?v=4" defer></script>
-    <script src="migracao.js" defer></script>
-    <script src="interface.js?v=20261221d" defer></script>
+    <script src="destaque.js?v=1" defer></script>
+    <script src="interface.js?v=20261222b" defer></script>
   </head>
   <body>
     <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -83,11 +97,11 @@
           </button>
         </header>
         <div class="intro wrap">
-          <p class="kicker">Migração de dados &amp; ETL</p>
+          <p class="kicker">Migração e análise de dados</p>
           <h1>Yuri<br />Alexander<span>.</span></h1>
           <p class="lead">
-            Uso Python e SQL para migrar dados entre sistemas e conferir se os registros chegaram
-            completos ao destino.
+            Migro dados de sistemas legados com Python e SQL. Confiro na origem e no destino se os registros
+            chegaram completos.
           </p>
           <div class="actions">
             <a class="pill primary" href="#projetos"
@@ -126,169 +140,261 @@
       </section>
 
       <section id="projetos" class="wrap block">
-        <p class="kicker">Do trabalho à pesquisa</p>
+        <p class="kicker">01 &nbsp;/&nbsp; Portfólio</p>
         <div class="proj-head">
           <h2>Projetos</h2>
-          <div class="filters" role="group" aria-label="Filtrar projetos">
+          <div class="filters" hidden role="group" aria-label="Filtrar projetos">
             <button class="on" data-filter="todos" aria-pressed="true">Todos</button
             ><button data-filter="ar" aria-pressed="false">No ar</button
-            ><button data-filter="andamento" aria-pressed="false">Em andamento</button
-            ><button data-filter="breve" aria-pressed="false">Em breve</button>
+            ><button data-filter="andamento" aria-pressed="false">Em andamento</button>
           </div>
         </div>
-        <article id="migracao" aria-labelledby="case-title">
-          <div class="case-intro">
-            <p class="kicker">ETL · Dados fictícios</p>
-            <h3 id="case-title">Quanto entrou <br />no caixa?</h3>
-            <p>Seis linhas, cinco pedidos. O MV-042 veio duas vezes e o MV-043 chegou sem valor. Antes de somar, separo a cópia e confiro o pedido incompleto.</p>
-            <label class="receipt">
-              <input type="checkbox" value="280,00" />
-              <span>Aplicar o valor da nota do MV-043 <strong>R$ 280,00</strong></span>
-            </label>
-            <a class="social" download="pedidos-validados.csv">Baixar CSV do destino
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
-            </a>
-          </div>
-          <div class="case-data">
-            <div role="group" aria-label="Etapa da migração" class="stages">
-              <button data-step="origem">Origem</button>
-              <button data-step="validacao">Validação</button>
-              <button data-step="destino">Destino</button>
-            </div>
-            <table aria-label="Pedidos de exemplo">
-              <thead><tr><th>Pedido</th><th>Data</th><th>Valor</th><th class="state-col">Situação</th></tr></thead>
-              <tbody></tbody>
-            </table>
-            <output aria-live="polite"></output>
-          </div>
-        </article>
         <div class="cards">
-          <article class="card fluxo" data-status="ar">
-            <a class="shot" href="fluxo/">
-              <img src="assets/projetos/fluxo.webp" alt="Fluxo com a evolução mensal do Pix em Santa Maria e o mapa dos recebimentos por UF" width="1800" height="1125" loading="lazy" />
-            </a>
-            <div>
+          <article class="card fluxo" id="fluxo" data-status="ar" aria-labelledby="fluxo-title">
+            <div class="feature-copy">
               <div class="card-meta">
-                <span class="num">01</span><span class="status ar">No ar</span>
+                <span class="num">Dados do Banco Central</span>
+                <span class="status ar">No ar</span>
               </div>
-              <h3>Fluxo</h3>
-              <p>Quanto a sua cidade recebeu via Pix? Compare 13 meses de dados do Banco Central em 5.571 municípios. Filtre por pessoa física ou jurídica e baixe a série em CSV.</p>
-              <p class="stack">Python · SQL · SQLite · JavaScript</p>
+              <h3 id="fluxo-title">Fluxo</h3>
+              <p class="subtitle">Pix por município</p>
+              <p>
+                Compare 13 meses de Pix em 5.571 municípios. Usei Python e SQL para conferir os totais de cada
+                estado e separar os dois lados de uma mesma transferência.
+              </p>
+              <p class="stack">Python · SQLite · JavaScript</p>
               <div class="card-actions">
-                <a class="pill primary" href="fluxo/">Abrir <svg><use href="#arrow" /></svg></a>
-                <a class="social" href="https://github.com/yuyukiin/yuyukiin.github.io/tree/main/fluxo"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
+                <a class="pill primary" href="fluxo/"
+                  >Abrir painel <svg><use href="#arrow" /></svg
+                ></a>
+                <a
+                  class="social"
+                  aria-label="Código e metodologia do Fluxo"
+                  href="https://github.com/yuyukiin/yuyukiin.github.io/tree/main/fluxo"
+                  ><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg
+                ></a>
               </div>
             </div>
-          </article>
-          <article class="card" data-status="ar">
-            <a class="shot" href="editor-pdf/">
-              <img src="assets/projetos/editor-pdf.webp" alt="Tela inicial do Editor de PDF" width="1800" height="1125" loading="lazy" />
+            <a class="shot" id="fluxo-fallback" href="fluxo/">
+              <img
+                src="assets/projetos/fluxo.webp"
+                alt="Abrir o Fluxo com os dados de Santa Maria, RS"
+                width="1800"
+                height="1125"
+                loading="lazy"
+              />
             </a>
-            <div class="card-meta">
-              <span class="num">02</span><span class="status ar">No ar</span>
-            </div>
-            <h3>Editor de PDF</h3>
-            <p>Corrija um nome, uma data ou um valor sem enviar o PDF a um servidor. O editor avisa se só conseguir cobrir o texto original.</p>
-            <p class="stack">JavaScript · PDF.js · pdf-lib</p>
-            <div class="card-actions">
-              <a class="pill primary" href="editor-pdf/">Abrir <svg><use href="#arrow" /></svg></a>
-              <a class="social" href="https://github.com/yuyukiin/editor-pdf"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
-            </div>
+            <figure id="pix" hidden aria-label="Pix recebidos em Santa Maria, RS">
+              <figcaption>Santa Maria, RS <span id="pix-date"></span></figcaption>
+              <div class="metrics" role="group" aria-label="Indicador de Pix recebidos">
+                <button aria-pressed="true">Valor recebido</button>
+                <button aria-pressed="false">Quantidade</button>
+                <button aria-pressed="false">Ticket médio</button>
+              </div>
+              <div class="readout" aria-live="polite" aria-atomic="true">
+                <strong id="pix-value"></strong>
+                <span id="pix-delta"></span>
+              </div>
+              <div class="plot">
+                <div class="limits" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <svg aria-hidden="true" id="series" preserveAspectRatio="none" viewBox="0 0 600 150">
+                  <defs>
+                    <linearGradient id="fill" x1="0" x2="0" y1="0" y2="1">
+                      <stop stop-color="currentColor" stop-opacity=".24" />
+                      <stop offset="1" stop-color="currentColor" stop-opacity=".01" />
+                    </linearGradient>
+                  </defs>
+                  <path class="gridlines" d="M0 12H600 M0 54H600 M0 96H600 M0 138H600" />
+                  <path id="area" stroke="none" fill="url(#fill)" />
+                  <path id="curve" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+                </svg>
+                <div class="cursor" aria-hidden="true"></div>
+                <input
+                  id="pix-month"
+                  type="range"
+                  aria-label="Mês dos recebimentos em Santa Maria"
+                  min="0"
+                  step="1"
+                />
+              </div>
+              <div class="axis" aria-hidden="true"></div>
+              <a id="pix-link" href="fluxo/"
+                >Ver mês no Fluxo <svg><use href="#arrow" /></svg
+              ></a>
+            </figure>
           </article>
-          <article class="card" data-status="ar">
-            <a class="shot" href="garimpo/">
-              <img src="assets/projetos/garimpo.webp" alt="Tela inicial do Garimpo, um geodo de ametista com o nome em cristal dourado" width="1800" height="1125" loading="lazy" />
-            </a>
+          <article class="card" data-status="andamento">
+            <button
+              class="shot"
+              type="button"
+              data-open="demo"
+              aria-label="Abrir simulação do Schema Inspector"
+            >
+              <img
+                src="assets/projetos/schema-inspector.webp"
+                alt="Diagrama ligando a coluna cliente_id da tabela pedidos ao id da tabela clientes"
+                width="1200"
+                height="750"
+                loading="lazy"
+              />
+            </button>
             <div class="card-meta">
-              <span class="num">03</span><span class="status ar">No ar</span>
+              <span class="num">Pesquisa · TCC</span><span class="status andamento">Em andamento</span>
             </div>
-            <h3>Garimpo</h3>
-            <p>Cole o link de um site, marque as imagens, vídeos, PDFs e documentos que quer e baixe tudo num ZIP com catálogo.</p>
-            <p class="stack">Python · FastAPI · Three.js</p>
+            <h3>Schema Inspector</h3>
+            <p>
+              Como identificar relações entre tabelas quando faltam chaves estrangeiras? No meu TCC, analiso a
+              estrutura do banco e mostro as evidências de cada vínculo.
+            </p>
+            <p class="stack">Python · SQL</p>
             <div class="card-actions">
-              <a class="pill primary" href="garimpo/">Abrir <svg><use href="#arrow" /></svg></a>
-              <a class="social" href="https://github.com/yuyukiin/garimpo"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
+              <button class="pill primary" type="button" data-open="demo">
+                Ver simulação <svg><use href="#arrow" /></svg>
+              </button>
             </div>
           </article>
           <article class="card" data-status="ar">
             <a class="shot" href="sentinela/">
-              <img src="assets/projetos/sentinela.webp" alt="Tela inicial do Sentinela com um pássaro quero-quero e o título Se vazou, ele grita" width="1800" height="1125" loading="lazy" />
+              <img
+                src="assets/projetos/sentinela.webp"
+                alt="Tela inicial do Sentinela com um pássaro quero-quero e o título Se vazou, ele grita"
+                width="1800"
+                height="1125"
+                loading="lazy"
+              />
             </a>
             <div class="card-meta">
-              <span class="num">04</span><span class="status ar">No ar</span>
+              <span class="num">Privacidade</span><span class="status ar">No ar</span>
             </div>
             <h3>Sentinela</h3>
-            <p>Confira se o seu site expõe dados sensíveis. O relatório agrupa os achados por risco e mostra onde revisar cada um.</p>
+            <p>
+              Localiza dados pessoais e credenciais expostos em sites autorizados. O relatório mascara os
+              valores, indica a origem e organiza os achados por risco.
+            </p>
             <p class="stack">Python · JavaScript</p>
             <div class="card-actions">
-              <a class="pill primary" href="sentinela/">Abrir <svg><use href="#arrow" /></svg></a>
-              <a class="social" href="https://github.com/yuyukiin/sentinela"><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg></a>
+              <a class="pill primary" href="sentinela/"
+                >Abrir Sentinela <svg><use href="#arrow" /></svg
+              ></a>
+              <a class="social" aria-label="Código do Sentinela" href="https://github.com/yuyukiin/sentinela"
+                ><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg
+              ></a>
             </div>
           </article>
-          <article class="card" data-status="andamento">
-            <button class="shot" type="button" data-open="demo" aria-label="Abrir simulação do Schema Inspector">
-              <img src="assets/projetos/schema-inspector.webp" alt="Diagrama ligando a coluna cliente_id da tabela pedidos ao id da tabela clientes" width="1200" height="750" loading="lazy" />
-            </button>
+          <article class="card" data-status="ar">
+            <a class="shot" href="garimpo/">
+              <img
+                src="assets/projetos/garimpo.webp"
+                alt="Tela inicial do Garimpo, um geodo de ametista com o nome em cristal dourado"
+                width="1800"
+                height="1125"
+                loading="lazy"
+              />
+            </a>
             <div class="card-meta">
-              <span class="num">05</span><span class="status andamento">Em andamento</span>
+              <span class="num">Coleta de dados</span><span class="status ar">No ar</span>
             </div>
-            <h3>Schema Inspector</h3>
-            <p>TCC: lê só a estrutura de um banco sem documentação, sugere relações entre as tabelas e mostra as evidências num diagrama.</p>
-            <p class="stack">Python · SQL</p>
+            <h3>Garimpo</h3>
+            <p>
+              Reúne as mídias de uma página, agrupa versões do mesmo arquivo e permite escolher a qualidade
+              antes de baixar. O ZIP inclui um catálogo.
+            </p>
+            <p class="stack">Python · FastAPI · Three.js</p>
             <div class="card-actions">
-              <button class="pill primary" type="button" data-open="demo">Ver simulação <svg><use href="#arrow" /></svg></button>
+              <a class="pill primary" href="garimpo/"
+                >Abrir Garimpo <svg><use href="#arrow" /></svg
+              ></a>
+              <a class="social" aria-label="Código do Garimpo" href="https://github.com/yuyukiin/garimpo"
+                ><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg
+              ></a>
+            </div>
+          </article>
+          <article class="card" data-status="ar">
+            <a class="shot" href="editor-pdf/">
+              <img
+                src="assets/projetos/editor-pdf.webp"
+                alt="Tela inicial do Editor de PDF"
+                width="1800"
+                height="1125"
+                loading="lazy"
+              />
+            </a>
+            <div class="card-meta">
+              <span class="num">Documentos</span><span class="status ar">No ar</span>
+            </div>
+            <h3>Editor de PDF</h3>
+            <p>
+              Permite corrigir texto no próprio navegador. O PDF fica no dispositivo e o editor avisa quando
+              só consegue cobrir o conteúdo original.
+            </p>
+            <p class="stack">JavaScript · PDF.js · pdf-lib</p>
+            <div class="card-actions">
+              <a class="pill primary" href="editor-pdf/"
+                >Abrir editor <svg><use href="#arrow" /></svg
+              ></a>
+              <a
+                class="social"
+                aria-label="Código do Editor de PDF"
+                href="https://github.com/yuyukiin/editor-pdf"
+                ><svg><use href="#github" /></svg>Código<svg class="out"><use href="#external" /></svg
+              ></a>
             </div>
           </article>
         </div>
         <dialog id="demo" aria-labelledby="demo-title">
           <div class="dialog-head">
-            <h3 id="demo-title">Schema Inspector · simulação</h3>
+            <h3 id="demo-title">Schema Inspector</h3>
             <button class="round" type="button" data-close aria-label="Fechar">
               <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" /></svg>
             </button>
           </div>
           <div class="example">
-                <p class="mono">Simulação · Esquema fictício</p>
-                <div class="diagram" id="schema">
-                  <div>
-                    <strong>pedidos</strong><code>id</code
-                    ><code class="key">cliente_id <b id="type">INT</b></code
-                    ><code>total</code>
-                  </div>
-                  <svg viewBox="0 0 80 42" preserveAspectRatio="none">
-                    <path d="M0 39 H30 Q40 39 40 29 V13 Q40 3 50 3 H80" />
-                  </svg>
-                  <div>
-                    <strong>clientes</strong><code class="key">id <b>INT</b></code
-                    ><code>nome</code><code>cidade</code>
-                  </div>
-                </div>
-                <div class="switcher">
-                  <label for="column">Tipo de cliente_id</label>
-                  <select id="column">
-                    <option>INT</option>
-                    <option>DATE</option>
-                  </select>
-                </div>
-                <button id="infer" class="pill" aria-expanded="false" aria-controls="evidence">
-                  Inferir relação <svg><use href="#arrow" /></svg>
-                </button>
-                <p id="evidence" aria-live="polite" hidden></p>
+            <p class="mono">Simulação · Tabelas fictícias</p>
+            <p class="explain">
+              O campo <code>cliente_id</code> de um pedido pode apontar para o <code>id</code> de um cliente?
+              Compare os tipos INT e DATE.
+            </p>
+            <div class="diagram" id="schema">
+              <div>
+                <strong>pedidos</strong><code>id</code><code class="key">cliente_id <b id="type">INT</b></code
+                ><code>total</code>
               </div>
+              <svg viewBox="0 0 80 42" preserveAspectRatio="none">
+                <path d="M0 39 H30 Q40 39 40 29 V13 Q40 3 50 3 H80" />
+              </svg>
+              <div>
+                <strong>clientes</strong><code class="key">id <b>INT</b></code
+                ><code>nome</code><code>cidade</code>
+              </div>
+            </div>
+            <div class="switcher">
+              <label for="column">Tipo de cliente_id</label>
+              <select id="column">
+                <option>INT</option>
+                <option>DATE</option>
+              </select>
+            </div>
+            <button id="infer" class="pill" aria-expanded="false" aria-controls="evidence">
+              Inferir relação <svg><use href="#arrow" /></svg>
+            </button>
+            <p id="evidence" aria-live="polite" hidden></p>
+          </div>
         </dialog>
       </section>
       <section id="sobre" class="wrap block">
         <p class="kicker">02 &nbsp;/&nbsp; Sobre</p>
         <div class="bio">
           <div>
-            <h2>Minha trajetória</h2>
+            <h2>Migração de dados</h2>
             <p>
-              Na migração de sistemas legados, uso Python e pandas para limpar registros, converter
-              formatos e comparar os dados de origem com o que foi gravado no novo banco.
+              No meu trabalho, extraio registros de sistemas legados, padronizo formatos com pandas e uso SQL
+              para comparar os dados antes e depois da migração.
             </p>
             <p>
-              Curso Ciência da Computação e quero atuar como analista de dados. No meu TCC, investigo como descobrir relações entre
-              tabelas quando o banco não tem documentação.
+              Curso Ciência da Computação na Universidade Franciscana e quero atuar como analista de dados. No
+              Schema Inspector, estudo como descobrir relações entre tabelas sem documentação.
             </p>
           </div>
           <dl>
@@ -304,6 +410,9 @@
       <section id="contato" class="wrap block">
         <p class="kicker">03 &nbsp;/&nbsp; Contato</p>
         <h2>Vamos conversar<span>?</span></h2>
+        <a class="mail" href="mailto:yuricostamachado7@gmail.com"
+          >yuricostamachado7@gmail.com <svg class="out"><use href="#external" /></svg
+        ></a>
         <div class="actions">
           <a class="pill primary" href="https://www.linkedin.com/in/yuyu-alexander/"
             >LinkedIn <svg><use href="#external" /></svg

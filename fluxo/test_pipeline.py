@@ -50,6 +50,16 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(db.execute("SELECT count(*), sum(VL_PagadorPF) FROM pix").fetchone(),
                          (5572, 557223))
 
+    def test_portfolio_series(self):
+        data = ROOT / "dados"
+        rs = json.loads((data / "RS.json").read_text(encoding="utf-8"))
+        preview = json.loads((data / "santa-maria.json").read_text(encoding="utf-8"))
+        self.assertEqual(preview["ibge"], 4316907)
+        self.assertEqual(preview["meses"], rs["meses"])
+        self.assertEqual(preview["recebidos"], [
+            [sum(row[::4]), sum(row[1::4])] for row in rs["series"]["4316907"]
+        ])
+
     def test_published_totals(self):
         def read(key):
             return json.loads((ROOT / "dados" / f"{key}.json").read_text(encoding="utf-8"))
