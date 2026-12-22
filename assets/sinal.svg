@@ -1,4 +1,5 @@
-<svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path fill="#f6f6f6" d="M24 1C26 19 29 22 46 24 29 26 26 29 24 47 22 29 19 26 2 24 19 22 22 19 24 1Z"/>
-  <ellipse cx="24" cy="24" rx="25" ry="8" transform="rotate(-38 24 24)" stroke="#eeeeee" stroke-width="1.8"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="16" fill="#090a0e"/>
+  <ellipse cx="32" cy="32" rx="32" ry="10" transform="rotate(-38 32 32)" stroke="#fff" stroke-width="3.4" fill="none"/>
+  <path fill="#ffe16b" d="M32 4C35 26 38 29 59 32C38 35 35 39 32 60C29 39 26 35 5 32C26 29 29 26 32 4Z"/>
 </svg>

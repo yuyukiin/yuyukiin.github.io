@@ -13,10 +13,12 @@
     <meta property="og:image" content="https://yuyukiin.github.io/assets/saturn.webp" />
     <meta property="og:url" content="https://yuyukiin.github.io/" />
     <meta property="og:type" content="website" />
-    <link rel="icon" href="assets/sinal.svg" />
-    <link rel="stylesheet" href="estilo.css?v=20261221b" />
-    <script src="orbita.js" defer></script>
-    <script src="interface.js?v=20261221b" defer></script>
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="icon" sizes="32x32" type="image/png" href="assets/favicon-32.png" />
+    <link rel="icon" href="assets/sinal.svg?v=3" type="image/svg+xml" />
+    <link rel="stylesheet" href="estilo.css?v=20261221c" />
+    <script src="orbita.js?v=3" defer></script>
+    <script src="interface.js?v=20261221c" defer></script>
   </head>
   <body>
     <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -136,13 +138,13 @@
         <div class="cards">
           <article class="card" data-status="ar">
             <a class="shot" href="editor-pdf/">
-              <img src="assets/projetos/editor-pdf.webp" alt="Tela inicial do Editor de PDF" width="1200" height="750" loading="lazy" />
+              <img src="assets/projetos/editor-pdf.webp" alt="Tela inicial do Editor de PDF" width="1800" height="1125" loading="lazy" />
             </a>
             <div class="card-meta">
               <span class="num">01</span><span class="status ar">No ar</span>
             </div>
             <h3>Editor de PDF</h3>
-            <p>Edita o texto de um PDF no navegador. O texto antigo é apagado de dentro do arquivo e nada vai para servidor.</p>
+            <p>Corrija um nome, uma data ou um valor sem enviar o PDF a um servidor. O editor avisa se só conseguir cobrir o texto original.</p>
             <p class="stack">JavaScript · PDF.js · pdf-lib</p>
             <div class="card-actions">
               <a class="pill primary" href="editor-pdf/">Abrir <svg><use href="#arrow" /></svg></a>
@@ -151,7 +153,7 @@
           </article>
           <article class="card" data-status="ar">
             <a class="shot" href="garimpo/">
-              <img src="assets/projetos/garimpo.webp" alt="Tela inicial do Garimpo, um geodo de ametista com o nome em cristal dourado" width="1200" height="750" loading="lazy" />
+              <img src="assets/projetos/garimpo.webp" alt="Tela inicial do Garimpo, um geodo de ametista com o nome em cristal dourado" width="1800" height="1125" loading="lazy" />
             </a>
             <div class="card-meta">
               <span class="num">02</span><span class="status ar">No ar</span>
@@ -166,13 +168,13 @@
           </article>
           <article class="card" data-status="ar">
             <a class="shot" href="sentinela/">
-              <img src="assets/projetos/sentinela.webp" alt="Tela inicial do Sentinela com um pássaro quero-quero e o título Se vazou, ele grita" width="1200" height="750" loading="lazy" />
+              <img src="assets/projetos/sentinela.webp" alt="Tela inicial do Sentinela com um pássaro quero-quero e o título Se vazou, ele grita" width="1800" height="1125" loading="lazy" />
             </a>
             <div class="card-meta">
               <span class="num">03</span><span class="status ar">No ar</span>
             </div>
             <h3>Sentinela</h3>
-            <p>Mande o link de um site e receba um relatório dos dados sensíveis expostos, como CPF, senhas e chaves de API, por nível de risco.</p>
+            <p>Confira se o seu site expõe dados sensíveis. O relatório agrupa os achados por risco e mostra onde revisar cada um.</p>
             <p class="stack">Python · JavaScript</p>
             <div class="card-actions">
               <a class="pill primary" href="sentinela/">Abrir <svg><use href="#arrow" /></svg></a>
@@ -180,9 +182,9 @@
             </div>
           </article>
           <article class="card" data-status="andamento">
-            <a class="shot" href="#demo">
+            <button class="shot" type="button" data-open="demo" aria-label="Abrir simulação do Schema Inspector">
               <img src="assets/projetos/schema-inspector.webp" alt="Diagrama ligando a coluna cliente_id da tabela pedidos ao id da tabela clientes" width="1200" height="750" loading="lazy" />
-            </a>
+            </button>
             <div class="card-meta">
               <span class="num">04</span><span class="status andamento">Em andamento</span>
             </div>
@@ -237,12 +239,12 @@
           <div>
             <h2>Minha trajetória</h2>
             <p>
-              Trabalho com migração de dados: levo registros de um sistema para outro e confiro se tudo
-              chegou completo e consistente.
+              Na migração de sistemas legados, uso Python e pandas para limpar registros, converter
+              formatos e comparar os dados de origem com o que foi gravado no novo banco.
             </p>
             <p>
-              Estou na graduação em Ciência da Computação e quero me aprofundar em engenharia de dados, da
-              ingestão à validação dos dados.
+              Curso Ciência da Computação. No meu TCC, investigo como descobrir relações entre
+              tabelas quando o banco não tem documentação.
             </p>
           </div>
           <dl>

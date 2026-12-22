@@ -9,7 +9,9 @@
       name="description"
       content="Edite o texto de um PDF direto no navegador. Clique, reescreva e baixe. O arquivo não sai do seu computador."
     />
-    <link rel="icon" href="assets/favicon.svg" />
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
+    <link rel="icon" sizes="32x32" type="image/png" href="assets/favicon-32.png" />
+    <link rel="icon" href="assets/favicon.svg?v=3" type="image/svg+xml" />
     <link rel="preload" href="assets/fonts/fraunces-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
       @font-face {
@@ -72,14 +74,14 @@
         font: 18px/1.6 var(--sans);
         overflow-x: clip;
       }
-      /* Grão de papel por cima de tudo */
-      body::after {
+      /* A textura pertence à capa. As páginas abertas preservam as cores do arquivo. */
+      body:not(.editing)::after {
         content: '';
         position: fixed;
         inset: 0;
         z-index: 50;
         pointer-events: none;
-        opacity: 0.32;
+        opacity: 0.22;
         mix-blend-mode: multiply;
         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
       }
@@ -199,7 +201,7 @@
       /* desalinhamento de impressão risográfica */
       h1 .ln > span {
         text-shadow:
-          0.035em 0.02em 0 color-mix(in srgb, var(--blue) 30%, transparent);
+          0.018em 0.014em 0 color-mix(in srgb, var(--blue) 22%, transparent);
       }
       h1 em {
         font-style: italic;
@@ -340,8 +342,30 @@
         background: #f6f1e6;
       }
       .sheet.s1 {
-        padding: 11% 11% 0;
+        padding: 14% 11% 0;
+        background:
+          radial-gradient(ellipse at var(--luz-x, 28%) var(--luz-y, 12%), #fffef9 0%, transparent 68%),
+          linear-gradient(107deg, #eee7d8, #fffaf0 47%, #f2eade);
+        box-shadow: 1px 1px 0 #fff inset, -1px -1px #ac916b33 inset, 0 2px 3px #432c1419, 0 18px 40px -18px #3a2c1a66;
         transform: rotate(-1deg);
+      }
+      .sheet.s1::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 14%;
+        aspect-ratio: 1;
+        background: linear-gradient(45deg, #c8b799 0%, #ece3d0 47%, #fffdf6 50%, #59412742 51%, transparent 69%);
+        clip-path: polygon(0 0, 100% 100%, 0 100%);
+      }
+      .rubrica {
+        position: absolute;
+        width: 33%;
+        bottom: 18%;
+        left: 12%;
+        transform: rotate(-6deg);
+        color: var(--blue);
       }
       #drop:hover .s1,
       #drop.over .s1 {
@@ -434,7 +458,8 @@
       .clip {
         position: absolute;
         top: -26px;
-        left: 22%;
+        left: 73%;
+        filter: drop-shadow(2px 3px 1px #49371947);
         width: 34px;
         height: 82px;
         z-index: 3;
@@ -888,6 +913,19 @@
         }
       }
       @media (max-width: 600px) {
+        .hero { padding-top: 30px; gap: 20px; }
+        .note-hand { font-size: .3em; }
+        .doc-fix .fix { font-size: 1.28em; }
+        .stamp { font-size: .8em; padding: 9px 13px; }
+        #drop { margin-top: 12px; }
+        .lead { margin-top: 26px; }
+        .specs { margin-top: 15px; }
+      }
+      @media (max-width: 360px) {
+        h1 { font-size: 15.3vw; }
+        .specs { gap: 8px 12px; }
+      }
+      @media (max-width: 600px) {
         #bar .wrap {
           gap: 10px 8px;
         }
@@ -958,8 +996,7 @@
               ></span>
             </h1>
             <p class="lead">
-              Abra um PDF, clique em qualquer trecho e escreva por cima: um nome, uma data, um valor. O editor
-              cobre o texto antigo, imita a fonte e entrega o arquivo novo.
+              Clique no texto para corrigir um nome, uma data ou um valor. O editor aproxima a fonte original e avisa se precisar cobrir o trecho.
               <b>Tudo acontece no seu navegador.</b>
             </p>
             <p class="specs mono"><span>Sem cadastro</span><span>Sem upload</span><span>Grátis</span></p>
@@ -968,10 +1005,17 @@
           <div>
             <label id="drop" tabindex="0" aria-label="Escolher um PDF para editar">
               <svg class="clip" viewBox="0 0 34 82" aria-hidden="true">
+                <defs>
+                  <linearGradient id="aco" x2=".2" y2="1">
+                    <stop stop-color="#414852"/><stop offset=".27" stop-color="#abaeb2"/>
+                    <stop offset=".55" stop-color="#494f58"/><stop offset=".81" stop-color="#a2a7ac"/>
+                    <stop offset="1" stop-color="#505964"/>
+                  </linearGradient>
+                </defs>
                 <path
                   d="M10 70V14a7 7 0 0 1 14 0v52a11 11 0 0 1-22 0V20"
                   fill="none"
-                  stroke="#8a8f96"
+                  stroke="url(#aco)"
                   stroke-width="3.4"
                   stroke-linecap="round"
                 />
@@ -988,6 +1032,10 @@
                 <span class="doc-line"></span>
                 <span class="doc-line short"></span>
                 <span class="doc-line mid"></span>
+                <svg class="rubrica" viewBox="0 0 160 74" fill="none" aria-hidden="true">
+                  <path d="M7 52Q32 41 54 13C62 2 47 6 39 27S55 46 69 14C55 56 27 83 27 65S86 22 80 37S90 37 96 28Q91 48 102 35T111 34Q111 38 145 24M35 57Q73 46 151 40"
+                    stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
               </span>
               <span class="stamp"><b>Solte<br />o PDF</b><small>aqui</small></span>
               <input id="file" type="file" accept="application/pdf,.pdf" hidden />
@@ -1000,10 +1048,10 @@
           <div>
             <span
               >Nenhum arquivo é enviado<em>✦</em>Funciona offline depois de aberto<em>✦</em>Clique, reescreva,
-              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Texto antigo apagado de verdade<em>✦</em>Desfazer ilimitado<em>✦</em></span
+              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Verificação ao salvar<em>✦</em>Desfazer ilimitado<em>✦</em></span
             ><span
               >Nenhum arquivo é enviado<em>✦</em>Funciona offline depois de aberto<em>✦</em>Clique, reescreva,
-              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Texto antigo apagado de verdade<em>✦</em>Desfazer ilimitado<em>✦</em></span
+              baixe<em>✦</em>Fonte parecida com a original<em>✦</em>Verificação ao salvar<em>✦</em>Desfazer ilimitado<em>✦</em></span
             >
           </div>
         </div>
@@ -1039,7 +1087,7 @@
               ></span>
               <p class="mono num">03 · Aprove</p>
               <h3>Baixe a versão nova</h3>
-              <p>O texto antigo é apagado de dentro do arquivo e o novo entra na fonte mais parecida.</p>
+              <p>O editor confere o resultado e avisa se algum trecho antigo ainda estiver no arquivo.</p>
             </article>
           </div>
         </section>
@@ -1049,8 +1097,7 @@
         <ol>
           <li>PDFs escaneados são imagens e não têm texto para editar.</li>
           <li>
-            O texto antigo é apagado do arquivo, não só coberto. Se algum trecho não puder ser apagado (por
-            exemplo, texto dentro de um modelo repetido em várias páginas), o editor cobre e avisa na hora.
+            Alguns trechos podem ficar apenas cobertos e continuar acessíveis ao copiar o texto. Não use o editor para ocultar dados sigilosos.
           </li>
           <li>A fonte nova é Helvetica, Times ou Courier, escolhida pela mais próxima da original.</li>
         </ol>
@@ -1143,6 +1190,18 @@
         });
         $('#other').addEventListener('click', () => fileIn.click());
         $('#undo').addEventListener('click', undo);
+        if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+          drop.addEventListener('pointermove', (event) => {
+            const box = drop.getBoundingClientRect();
+            drop.style.setProperty('--luz-x', (100 * (event.clientX - box.left) / box.width) + '%');
+            drop.style.setProperty('--luz-y', (100 * (event.clientY - box.top) / box.height) + '%');
+          });
+          drop.addEventListener('pointerleave', () => {
+            drop.style.removeProperty('--luz-x');
+            drop.style.removeProperty('--luz-y');
+          });
+        }
+
         $('#save').addEventListener('click', save);
 
         async function open(f) {
@@ -1194,9 +1253,16 @@
         async function renderPage(doc, p, avail) {
           const page = await doc.getPage(p);
           const base = page.getViewport({ scale: 1 });
-          const scale = Math.max(0.5, Math.min(2, avail / base.width));
+          const scale = Math.min(2, Math.max(1, avail) / base.width);
           const vp = page.getViewport({ scale });
-          const dpr = window.devicePixelRatio || 1;
+          // Suaviza diagonais e letras pequenas sem rasterizar o PDF de saída.
+          // O orçamento por folha diminui nos documentos longos.
+          const pixels = Math.min(6_000_000, 32_000_000 / doc.numPages);
+          const dpr = Math.min(
+            Math.max(1.75, window.devicePixelRatio || 1), 3,
+            Math.max(1, Math.sqrt(pixels / (vp.width * vp.height))),
+            8192 / Math.max(vp.width, vp.height),
+          );
           const wrap = document.createElement('div');
           wrap.className = 'pg';
           wrap.style.width = vp.width + 'px';
@@ -1205,8 +1271,8 @@
           tape.className = 'tape';
           tape.textContent = 'Folha ' + String(p).padStart(2, '0') + ' / ' + String(doc.numPages).padStart(2, '0');
           const cv = document.createElement('canvas');
-          cv.width = Math.floor(vp.width * dpr);
-          cv.height = Math.floor(vp.height * dpr);
+          cv.width = Math.ceil(vp.width * dpr);
+          cv.height = Math.ceil(vp.height * dpr);
           cv.style.width = vp.width + 'px';
           cv.style.height = vp.height + 'px';
           wrap.append(tape, cv);

@@ -56,7 +56,7 @@ vec3 surface(vec3 n,float radius){
   float luminance=dot(mapColor,vec3(.2126,.7152,.0722));
   vec3 paint=mix(vec3(luminance),mapColor,1.19);
   float diffuse=dot(n,light);
-  float rim=1.-n.z;
+  float rim=clamp(1.-n.z,0.,1.);
   float haze=.38;
   if(world==0.){
     // Rocha com reflexos prateados.
@@ -72,6 +72,9 @@ vec3 surface(vec3 n,float radius){
     float ocean=smoothstep(.02,.18,mapColor.b-mapColor.r);
     float specular=pow(max(0.,dot(n,normalize(light+vec3(0.,0.,1.)))),27.);
     paint*=mix(vec3(1.05,1.54,1.12),vec3(.54,1.31,1.31),ocean);
+    // Sombra das nuvens deslocada em direção ao terminador.
+    float shade=texture2D(clouds,wind-light.xy*vec2(.0016,-.003)).r;
+    paint*=1.-shade*.29;
     paint+=ocean*specular*.46;
     paint=mix(paint,vec3(1.18),cloud*.92);
     haze=.82;
@@ -90,7 +93,19 @@ vec3 surface(vec3 n,float radius){
     paint=paint*vec3(1.31,.98,1.35)+vec3(.14,.034,.04);
     haze=.72;
   }
-  float day=pow(max(0.,diffuse),.72);
+  // Penumbra na transição entre noite e dia.
+  float day=pow(max(0.,(diffuse+sqrt(diffuse*diffuse+.004))*.5),.78);
+  if(world==5.){
+    // A sombra dos anéis segue a direção da luz incidente no equador.
+    float opening=.245+.022*cos(time*.28)+tilt.y*.055;
+    vec3 sol=light;
+    sol.yz=rotate(asin(opening))*sol.yz;
+    float dist=-n.y/max(.05,sol.y);
+    float hit=length(n.xz+sol.xz*dist);
+    float mask=smoothstep(1.22,1.32,hit)*(1.-smoothstep(1.86,2.16,hit));
+    mask*=1.-.71*exp(-abs(hit-1.66)*56.);
+    day*=1.-.47*step(0.,dist)*mask;
+  }
   vec3 color=.006+max(paint,vec3(.025))*(.062+day);
   color+=accent*haze*pow(rim,2.)*(.29+1.24*day);
   color+=ice*(.09+.29*haze)*exp(-abs(radius-1.)*174.);
@@ -144,12 +159,13 @@ void main(){
   vec2 q=rotate(-angle)*pos;
   light=normalize(vec3(rotate(-angle)*vec2(-.88,.48),.27));
   float r=length(q);
-  float sun=max(0.,dot(normalize(q),light.xy));
+  float sun=max(0.,dot(q/max(r,.00001),light.xy));
   float flare=length(q-normalize(light.xy));
   if(r<1.) {
-    vec3 normal=vec3(q,sqrt(1.-r*r));
+    vec3 normal=vec3(q,sqrt(max(0.,1.-r*r)));
     if(world==5. || world==6.) normal.yz=rotate(asin(opening))*normal.yz;
-    col=surface(normal,r);
+    vec3 disk=surface(normal,r);
+    col=mix(col+ice*(.13+sun*.42),disk,smoothstep(0.,1.15,(1.-r)*scale));
   } else {
     float h=r-1.;
     float atm=world==0.?.1:1.;
@@ -167,7 +183,7 @@ void main(){
   float grain=texture2D(grains,gl_FragCoord.xy/256.).g-.5;
   // Comprime os realces para manter a cor no lado iluminado.
   col=min(col,vec3(.79))+.21*(1.-exp(-max(col-.79,0.)*4.7));
-  gl_FragColor=vec4(col+grain*.026,1.);
+  gl_FragColor=vec4(col+grain*.012,1.);
 }
 `;
 
@@ -312,8 +328,8 @@ void main(){
         x += (mx - x) * 0.066;
         y += (my - y) * 0.066;
         slow = dt > 54 ? slow + 1 : Math.max(0, slow - 1);
-        if (slow > 15 && quality > 0.55) {
-          quality *= 0.76;
+        if (slow > 15 && quality > .75) {
+          quality = Math.max(.75, quality * .84);
           slow = 0;
           resize();
         }
@@ -327,14 +343,16 @@ void main(){
   }
   function resize() {
     const ratio =
-      Math.min(devicePixelRatio, 1.65, Math.sqrt(1800000 / (canvas.clientWidth * canvas.clientHeight))) *
-      quality;
+      Math.min(Math.max(1.25, devicePixelRatio), 2,
+        Math.sqrt(3600000 / Math.max(1, canvas.clientWidth * canvas.clientHeight))) *
+      (playing ? quality : 1);
     canvas.width = Math.round(canvas.clientWidth * ratio);
     canvas.height = Math.round(canvas.clientHeight * ratio);
     draw?.(t, x, y, world);
   }
   function setPlay(value) {
     playing = value;
+    resize();
     pause.setAttribute('aria-label', playing ? 'Pausar animação' : 'Animar cena');
     pause.classList.toggle('paused', !playing);
     start();

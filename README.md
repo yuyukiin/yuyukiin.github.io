@@ -2,7 +2,7 @@
 
 [Portfólio](https://yuyukiin.github.io/) sobre migração de dados e ETL.
 
-O site é estático e usa imagens estáticas quando aberto por arquivo local. Para ativar WebGL localmente, execute `python -m http.server 8080` na raiz e acesse `http://localhost:8080`.
+O site usa imagens de reserva quando aberto por arquivo local. Para ativar WebGL localmente, execute `python -m http.server 8080` na raiz e acesse `http://localhost:8080`.
 
 - `index.html` contém o conteúdo e a estrutura da demonstração.
 - `estilo.css` define tipografia, layout, adaptação para celular e imagens de reserva.
@@ -21,3 +21,11 @@ Os tamanhos, as posições, as luas, os anéis e as velocidades são escolhas vi
 ## Editor de PDF
 
 `editor-pdf/` publica o [Editor de PDF](https://yuyukiin.github.io/editor-pdf/). O código-fonte fica no repositório próprio `yuyukiin/editor-pdf`; esta pasta é a cópia servida pelo Pages, com PDF.js e pdf-lib em `editor-pdf/vendor/` e as fontes em `editor-pdf/assets/`.
+
+## Publicação dos projetos
+
+O [Sentinela](https://yuyukiin.github.io/sentinela/) é servido de `sentinela/`, cópia da pasta `web/` do [projeto](https://github.com/yuyukiin/sentinela). Ao alterar o Sentinela ou o editor, sincronize nesta página os arquivos da interface, inclusive fontes e ícones.
+
+O [Garimpo](https://yuyukiin.github.io/garimpo/) tem um fluxo de Pages no [repositório próprio](https://github.com/yuyukiin/garimpo). A URL depende dessa publicação e não existe no servidor local do portfólio.
+
+As prévias em `assets/projetos/` usam a proporção 16∶10. As três ferramentas públicas foram capturadas em 1200 × 750 pixels CSS com escala 1,5. A simulação do Schema Inspector abre pela imagem ou pelo botão do cartão.
