@@ -28,7 +28,11 @@ O [Sentinela](https://yuyukiin.github.io/sentinela/) é servido de `sentinela/`,
 
 O [Garimpo](https://yuyukiin.github.io/garimpo/) tem um fluxo de Pages no [repositório próprio](https://github.com/yuyukiin/garimpo). A URL depende dessa publicação e não existe no servidor local do portfólio.
 
-As prévias em `assets/projetos/` usam a proporção 16∶10. As três ferramentas públicas foram capturadas em 1200 × 750 pixels CSS com escala 1,5. A simulação do Schema Inspector abre pela imagem ou pelo botão do cartão.
+As prévias em `assets/projetos/` usam a proporção 16∶10. As quatro ferramentas públicas foram capturadas em 1200 × 750 pixels CSS com escala 1,5. A simulação do Schema Inspector abre pela imagem ou pelo botão do cartão.
+
+## Fluxo
+
+[Pix por município](https://yuyukiin.github.io/fluxo/) explora 13 meses de dados do Banco Central. O [pipeline em Python e SQLite](fluxo/) valida as competências, conserva valores em centavos e gera arquivos estáticos por UF. O painel inclui busca por município, mapa, ranking estadual e exportação em CSV.
 
 ## Exemplo de migração
 

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#073e3a" />
+    <title>Fluxo · Pix por município</title>
+    <meta
+      name="description"
+      content="Explore os valores e quantidades de Pix pagos e recebidos em 5.571 municípios com dados do Banco Central."
+    />
+    <link rel="icon" href="marca.svg" />
+    <link rel="stylesheet" href="painel.css" />
+    <script defer src="painel.js"></script>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap">
+        <a class="brand" href="./"><img src="marca.svg" width="37" height="37" alt="" />Fluxo</a>
+        <span class="subtitle">Pix por município</span>
+        <button id="help">Como ler</button>
+        <a href="../#projetos">Portfólio ↗</a>
+      </nav>
+    </header>
+    <div class="wrap" id="status" role="status">Carregando os dados do Pix…</div>
+    <noscript>Ative o JavaScript para explorar os municípios.</noscript>
+    <main class="wrap" hidden>
+      <section class="toolbar">
+        <div>
+          <div class="tag">Município</div>
+          <h1><button id="city" aria-haspopup="dialog" title="Escolher outro município"></button></h1>
+        </div>
+        <div class="filters">
+          <div class="segments" role="group" aria-label="Tipo de pessoa">
+            <button data-person="0" aria-pressed="true">Todos</button>
+            <button data-person="1" aria-pressed="false" title="Pessoa física">PF</button>
+            <button data-person="2" aria-pressed="false" title="Pessoa jurídica">PJ</button>
+          </div>
+          <select id="month" aria-label="Mês de referência"></select>
+          <button class="button" id="csv">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              /></svg
+            >Baixar CSV
+          </button>
+        </div>
+      </section>
+      <section class="kpis" aria-label="Resumo mensal" aria-live="polite"></section>
+      <div class="grid">
+        <section class="panel history">
+          <div class="row">
+            <h2>Evolução mensal</h2>
+            <select id="metric" aria-label="Métrica do gráfico">
+              <option value="0">Valor (R$)</option>
+              <option value="1">Quantidade</option>
+              <option value="2">Ticket médio</option>
+            </select>
+          </div>
+          <div class="legend"><span>Recebidos</span><span>Pagos</span></div>
+          <div id="plot">
+            <svg
+              id="chart"
+              role="img"
+              aria-label="Pix recebidos e pagos por mês. Valores completos na tabela abaixo."
+            ></svg>
+            <div id="tip" hidden></div>
+          </div>
+          <details>
+            <summary>Ver valores mensais</summary>
+            <table>
+              <thead>
+                <tr>
+                  <th>Mês</th>
+                  <th>Recebidos</th>
+                  <th>Pagos</th>
+                </tr>
+              </thead>
+              <tbody id="monthly"></tbody>
+            </table>
+          </details>
+        </section>
+        <section class="panel map">
+          <div class="row">
+            <h2>Recebimentos por UF</h2>
+            <select id="uf" aria-label="Escolher UF para abrir seu município líder"></select>
+          </div>
+          <div id="mapLabel" class="minor"></div>
+          <svg
+            id="map"
+            viewBox="-2 -3 402 406"
+            aria-label="Valores recebidos por unidade da federação. Use a lista de UFs para selecionar."
+            role="img"
+          ></svg>
+          <div class="scale">Menor <i></i> Maior</div>
+          <div class="hint">Selecione uma UF para abrir seu município líder.</div>
+        </section>
+        <section class="panel rank">
+          <div class="row">
+            <h2 id="rankTitle"></h2>
+            <span id="rankDate" class="minor"></span>
+          </div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Posição</th>
+                  <th>Município</th>
+                  <th>Valor recebido</th>
+                  <th>Pix recebidos</th>
+                  <th>Valor pago</th>
+                </tr>
+              </thead>
+              <tbody id="ranking"></tbody>
+            </table>
+          </div>
+          <button id="more"></button>
+        </section>
+      </div>
+      <footer>
+        <span
+          >Dados do <a href="https://dadosabertos.bcb.gov.br/dataset/pix">Banco Central do Brasil</a> ·
+          <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a> · Malha do
+          <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3">IBGE</a></span
+        >
+        <a href="https://github.com/yuyukiin/yuyukiin.github.io/tree/main/fluxo"
+          >Código e metodologia ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="picker" aria-labelledby="pickTitle">
+      <form method="dialog" class="row">
+        <h2 id="pickTitle">Escolher município</h2>
+        <button aria-label="Fechar">×</button>
+      </form>
+      <input
+        id="search"
+        type="search"
+        aria-label="Buscar município"
+        placeholder="Nome, UF ou código IBGE"
+        autocomplete="off"
+        autofocus
+      />
+      <div id="options"></div>
+    </dialog>
+    <dialog id="guide" aria-labelledby="guideTitle">
+      <form method="dialog" class="row">
+        <h2 id="guideTitle">Como ler o Fluxo</h2>
+        <button aria-label="Fechar">×</button>
+      </form>
+      <p>
+        O painel usa as transações liquidadas no Sistema de Pagamentos Instantâneos (SPI) da série
+        <a href="https://dadosabertos.bcb.gov.br/dataset/pix">Pix por município do Banco Central</a>. A
+        janela reúne 13 meses encerrados e pode sofrer revisões.
+      </p>
+      <h3>Um Pix, dois registros</h3>
+      <p>
+        Se duas pessoas de Santa Maria trocam um Pix de R$ 50, a cidade registra R$ 50 pagos e R$ 50
+        recebidos. Somar os lados duplicaria essa operação. Os dados não mostram o caminho entre cidades
+        nem medem renda.
+      </p>
+      <p>
+        <b>PF e PJ</b> filtram o tipo de pessoa física ou jurídica de cada lado. Em um pagamento de uma
+        pessoa para uma loja, o envio é PF e o recebimento é PJ.
+      </p>
+      <p>
+        A variação compara o mês selecionado com o anterior. O ticket médio divide o valor pela
+        quantidade de Pix do mesmo lado. A tabela mensal segue a métrica do gráfico. O CSV inclui os
+        valores e as contagens dos 13 meses para o filtro escolhido.
+      </p>
+      <p>
+        O mapa usa cinco faixas de posição por valor recebido. O ranking ordena municípios por esse valor
+        dentro da UF. Registros sem município ficam fora dos dois. Toque no gráfico para escolher um mês.
+      </p>
+    </dialog>
+  </body>
+</html>
