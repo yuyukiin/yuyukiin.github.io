@@ -52,7 +52,7 @@
         --paper-2: #e8e0cf;
         --ink: #1a1714;
         --ink-2: #5d554b;
-        --red: #e0301e;
+        --red: #bd281b;
         --blue: #2340d8;
         --mat: #1d3a31;
         --serif: Fraunces, Georgia, serif;
@@ -304,14 +304,15 @@
       .specs {
         display: flex;
         flex-wrap: wrap;
-        gap: 10px 26px;
+        gap: 14px;
         margin-top: 28px;
         color: var(--ink-2);
       }
-      .specs span::before {
-        content: '■ ';
-        color: var(--red);
+      .t:focus-visible, button:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
       }
+      .t { scroll-margin-block: 180px 70px; }
 
       /* ============ Pilha de papel / área de envio ============ */
       #drop {
@@ -778,6 +779,7 @@
         display: block;
       }
       .pg .tape {
+        white-space: nowrap; pointer-events: none;
         position: absolute;
         top: -16px;
         left: 50%;
@@ -925,21 +927,21 @@
         h1 { font-size: 15.3vw; }
         .specs { gap: 8px 12px; }
       }
-      @media (max-width: 600px) {
-        #bar .wrap {
-          gap: 10px 8px;
-        }
-        .file {
-          flex-basis: 100%;
-        }
-        #count {
-          padding: 4px 8px;
-        }
-        button {
-          min-height: 40px;
-          padding: 0 11px;
-          font-size: 12px;
-        }
+      @media (max-width: 800px) {
+        #bar .wrap { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; padding-block: 8px 11px; }
+        #bar .file { min-width: 0; }
+        .file .mono { display: none; }
+        #fname { font-size: 17px; }
+        #count { padding: 4px 6px; font-size: 11px; gap: 4px; }
+        #count b { font-size: 15px; }
+        #bar button { min-height: 42px; padding: 0 7px; font-size: 12px; letter-spacing: .02em; }
+        #home.warn { max-width: 104px; }
+        .specs button { padding-inline: 12px; font-size: 13px; letter-spacing: .04em; }
+        #pages { padding-inline: 12px; }
+      }
+      @media (max-width: 370px) {
+        #bar button { font-size: 11px; padding-inline: 5px; }
+        .specs button { width: 100%; }
       }
       @media (prefers-reduced-motion: reduce) {
         *,
@@ -999,7 +1001,10 @@
               Clique no texto para corrigir um nome, uma data ou um valor. O editor aproxima a fonte original e avisa se precisar cobrir o trecho.
               <b>Tudo acontece no seu navegador.</b>
             </p>
-            <p class="specs mono"><span>Sem cadastro</span><span>Sem upload</span><span>Grátis</span></p>
+            <div class="specs">
+              <button id="choose" class="pri">Abrir PDF</button>
+              <button id="sample">Testar com exemplo</button>
+            </div>
           </div>
 
           <div>
@@ -1188,7 +1193,30 @@
           if (f) open(f);
           fileIn.value = '';
         });
-        $('#other').addEventListener('click', () => fileIn.click());
+        for (const id of ['#choose', '#other']) $(id).addEventListener('click', () => fileIn.click());
+        $('#sample').addEventListener('click', async () => {
+          if (!libsOk()) return alertCover('Recarregue a página para abrir o exemplo.');
+          const { PDFDocument, StandardFonts, rgb } = PDFLib;
+          const doc = await PDFDocument.create();
+          const sheet = doc.addPage([480, 572]);
+          const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+          const normal = await doc.embedFont(StandardFonts.Helvetica);
+          const title = await doc.embedFont(StandardFonts.TimesRomanBold);
+          const red = rgb(.72, .13, .08), ink = rgb(.10, .09, .12);
+          function line(text, y, size, font = normal, color = ink) {
+            sheet.drawText(text, { x: 36, y, size, font, color });
+          }
+          line('PROGRAMA   /   EXEMPLO FICTÍCIO', 514, 14, bold, red);
+          line('Noite de astronomia', 448, 42, title);
+          line('12 de março de 2026', 408, 22);
+          line('Observatório do Vale', 376, 22);
+          sheet.drawLine({ start: { x: 36, y: 340 }, end: { x: 444, y: 340 }, thickness: 2, color: ink });
+          line('19h00   Abertura do observatório', 283, 21);
+          line('19h30   Mapa do céu', 230, 21);
+          line('20h00   Os anéis de Saturno', 177, 21);
+          line('Entrada livre', 70, 18, bold, red);
+          await open(new File([await doc.save()], 'astronomia.pdf', { type: 'application/pdf' }));
+        });
         $('#undo').addEventListener('click', undo);
         if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
           drop.addEventListener('pointermove', (event) => {
@@ -1213,6 +1241,8 @@
             alertCover('Esse arquivo não é um PDF. Escolha um arquivo .pdf.');
             return;
           }
+          if (busy) return;
+          if (unsaved() && !confirm('Descartar as correções e abrir outro PDF?')) return;
           document.body.classList.add('editing');
           window.scrollTo(0, 0);
           say('Abrindo ' + f.name + '…');
@@ -1225,7 +1255,7 @@
             savedOnce = false;
             pagesEl.textContent = '';
             $('#fname').textContent = name;
-            const avail = Math.min(pagesEl.clientWidth - 64, 1000);
+            const avail = Math.min(pagesEl.clientWidth - (innerWidth <= 800 ? 32 : 64), 1000);
             for (let p = 1; p <= doc.numPages; p++) {
               say(`Montando a folha ${p} de ${doc.numPages}…`);
               await renderPage(doc, p, avail);
@@ -1410,7 +1440,15 @@
             fontWeight: b.bold ? '700' : '400',
             fontStyle: b.italic ? 'italic' : 'normal',
           });
-          el.title = 'Clique para corrigir';
+          el.tabIndex = 0;
+          el.setAttribute('role', 'textbox');
+          el.title = 'Clique ou pressione Enter para corrigir';
+          el.addEventListener('keydown', (e) => {
+            if (!el.isContentEditable && e.key === 'Enter') {
+              e.preventDefault();
+              startEdit(b);
+            }
+          });
           b.el = el;
           blocks.push(b);
           wrap.append(el);
@@ -1490,6 +1528,7 @@
         function undo() {
           const h = history.pop();
           if (!h) return;
+          savedOnce = false;
           h.b.text = h.prev;
           h.b.el.textContent = h.prev;
           paint(h.b);
@@ -1639,11 +1678,11 @@
         }
 
         // Volta para a página inicial. Com correções não baixadas, pede um segundo clique.
+        const unsaved = () => blocks.some((b) => b.text !== b.orig) && !savedOnce;
         let homeTimer = 0;
         const homeBtn = $('#home');
         homeBtn.addEventListener('click', () => {
-          const pending = blocks.some((b) => b.text !== b.orig) && !savedOnce;
-          if (pending && !homeBtn.classList.contains('warn')) {
+          if (unsaved() && !homeBtn.classList.contains('warn')) {
             homeBtn.classList.add('warn');
             homeBtn.textContent = 'Descartar e voltar?';
             clearTimeout(homeTimer);

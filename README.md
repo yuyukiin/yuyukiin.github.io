@@ -29,3 +29,7 @@ O [Sentinela](https://yuyukiin.github.io/sentinela/) é servido de `sentinela/`,
 O [Garimpo](https://yuyukiin.github.io/garimpo/) tem um fluxo de Pages no [repositório próprio](https://github.com/yuyukiin/garimpo). A URL depende dessa publicação e não existe no servidor local do portfólio.
 
 As prévias em `assets/projetos/` usam a proporção 16∶10. As três ferramentas públicas foram capturadas em 1200 × 750 pixels CSS com escala 1,5. A simulação do Schema Inspector abre pela imagem ou pelo botão do cartão.
+
+## Exemplo de migração
+
+[Quanto entrou no caixa?](https://yuyukiin.github.io/#migracao) usa seis linhas fictícias definidas em `migracao.js`. A primeira ocorrência válida de cada pedido entra no destino. O exemplo retém uma repetição idêntica e um pedido sem valor. A nota de R$ 280,00 libera esse último pedido. O total passa de R$ 1.720,00 para R$ 2.000,00. O CSV contém apenas os pedidos aprovados, com datas ISO e valores em centavos.

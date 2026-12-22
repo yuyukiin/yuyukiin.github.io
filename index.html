@@ -16,9 +16,10 @@
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
     <link rel="icon" sizes="32x32" type="image/png" href="assets/favicon-32.png" />
     <link rel="icon" href="assets/sinal.svg?v=3" type="image/svg+xml" />
-    <link rel="stylesheet" href="estilo.css?v=20261221c" />
-    <script src="orbita.js?v=3" defer></script>
-    <script src="interface.js?v=20261221c" defer></script>
+    <link rel="stylesheet" href="estilo.css?v=20261221d" />
+    <script src="orbita.js?v=4" defer></script>
+    <script src="migracao.js" defer></script>
+    <script src="interface.js?v=20261221d" defer></script>
   </head>
   <body>
     <svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -125,7 +126,7 @@
       </section>
 
       <section id="projetos" class="wrap block">
-        <p class="kicker">01 &nbsp;/&nbsp; Projetos</p>
+        <p class="kicker">Do trabalho à pesquisa</p>
         <div class="proj-head">
           <h2>Projetos</h2>
           <div class="filters" role="group" aria-label="Filtrar projetos">
@@ -135,6 +136,32 @@
             ><button data-filter="breve" aria-pressed="false">Em breve</button>
           </div>
         </div>
+        <article id="migracao" aria-labelledby="case-title">
+          <div class="case-intro">
+            <p class="kicker">ETL · Dados fictícios</p>
+            <h3 id="case-title">Quanto entrou <br />no caixa?</h3>
+            <p>Seis linhas, cinco pedidos. O MV-042 veio duas vezes e o MV-043 chegou sem valor. Antes de somar, separo a cópia e confiro o pedido incompleto.</p>
+            <label class="receipt">
+              <input type="checkbox" value="280,00" />
+              <span>Aplicar o valor da nota do MV-043 <strong>R$ 280,00</strong></span>
+            </label>
+            <a class="social" download="pedidos-validados.csv">Baixar CSV do destino
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+            </a>
+          </div>
+          <div class="case-data">
+            <div role="group" aria-label="Etapa da migração" class="stages">
+              <button data-step="origem">Origem</button>
+              <button data-step="validacao">Validação</button>
+              <button data-step="destino">Destino</button>
+            </div>
+            <table aria-label="Pedidos de exemplo">
+              <thead><tr><th>Pedido</th><th>Data</th><th>Valor</th><th class="state-col">Situação</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <output aria-live="polite"></output>
+          </div>
+        </article>
         <div class="cards">
           <article class="card" data-status="ar">
             <a class="shot" href="editor-pdf/">
@@ -243,7 +270,7 @@
               formatos e comparar os dados de origem com o que foi gravado no novo banco.
             </p>
             <p>
-              Curso Ciência da Computação. No meu TCC, investigo como descobrir relações entre
+              Curso Ciência da Computação e quero atuar como analista de dados. No meu TCC, investigo como descobrir relações entre
               tabelas quando o banco não tem documentação.
             </p>
           </div>

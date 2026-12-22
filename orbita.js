@@ -408,6 +408,21 @@ void main(){
     }
     start();
   }
+  // Um gesto horizontal troca o planeta sem interceptar a rolagem vertical.
+  let touch = null;
+  hero.addEventListener('touchstart', (event) => {
+    touch = event.touches.length === 1 && !event.target.closest('a, button, nav')
+      ? event.touches[0] : null;
+  }, { passive: true });
+  hero.addEventListener('touchcancel', () => { touch = null; });
+  hero.addEventListener('touchend', (event) => {
+    if (!touch) return;
+    const end = event.changedTouches[0];
+    const dx = end.clientX - touch.clientX;
+    const dy = end.clientY - touch.clientY;
+    touch = null;
+    if (Math.abs(dx) > 58 && Math.abs(dx) > 2 * Math.abs(dy)) change(dx < 0 ? 1 : -1);
+  }, { passive: true });
   change(0);
   document.querySelector('.worlds').addEventListener('keydown', (event) => {
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {

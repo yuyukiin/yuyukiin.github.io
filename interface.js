@@ -118,6 +118,7 @@ filters.forEach((btn) => {
       b.classList.toggle('on', b === btn);
       b.setAttribute('aria-pressed', String(b === btn));
     });
+    document.querySelector('#migracao').hidden = f !== 'todos' && f !== 'ar';
     cards.forEach((c) => {
       c.hidden = f !== 'todos' && c.dataset.status !== f;
     });
@@ -131,3 +132,17 @@ demo.querySelector('[data-close]').onclick = () => demo.close();
 demo.addEventListener('click', (e) => {
   if (e.target === demo) demo.close();
 });
+
+// Links do perfil abrem diretamente a simulação, inclusive ao navegar pelo histórico.
+function followProject() {
+  if (location.hash === '#demo' && !demo.open) demo.showModal();
+  if (location.hash === '#migracao') {
+    if (document.querySelector('#migracao').hidden) filters[0].click();
+    document.querySelector('#migracao').scrollIntoView({ behavior: 'instant' });
+  }
+}
+demo.addEventListener('close', () => {
+  if (location.hash === '#demo') history.replaceState(null, '', '#projetos');
+});
+window.addEventListener('hashchange', followProject);
+followProject();
